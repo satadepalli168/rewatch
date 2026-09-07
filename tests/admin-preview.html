@@ -1,0 +1,7 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><main style="padding:24px;max-width:1100px;margin:auto"><p>Local Admin UI test fixture — no production database</p><div id="root"></div></main><script type="module">
+import '../src/style.css';
+import {mountAdminCatalog} from '../src/admin-catalog.js';
+let data=[{id:'fixture-movie',title:'Example Film',year:2026,language:'Telugu',kind:'movie',genres:['Drama'],moods:[],cast:[],source_url:'https://example.com/movie',overview:'UI verification fixture',deleted_at:null}];
+const db={from(table){let op='',value,match,term='',first=0,last=49;const q={select(){return q},order(){return q},range(a,b){first=a;last=b;return q},ilike(k,t){term=t.slice(1,-1);return q},eq(k,v){match=v;return q},update(v){op='update';value=v;return q},insert(v){op='insert';value=v;return q},single(){return q},then(resolve){if(op==='insert')data.push(value);if(op==='update')data=data.map(m=>m.id===match?{...m,...value}:m);const all=table==='titles'?data.filter(m=>m.title.toLowerCase().includes(term.toLowerCase())):[];resolve({data:op?{id:match||value.id}:all.slice(first,last+1),count:all.length,error:null});}};return q;}};
+mountAdminCatalog(document.querySelector('#root'),{db,onChange:async()=>{},toast:console.log});
+</script></body></html>

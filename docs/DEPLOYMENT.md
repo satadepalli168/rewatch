@@ -20,3 +20,5 @@ The next build adds the five-level rewatch meter, Director’s Cut favorites and
 Production deployment was blocked by automatic approval review: publishing before Google OAuth is configured would replace the working demo with a disabled login screen. The deployment above remains live. Finish Supabase/owner setup before publishing, or obtain explicit approval for the temporary inaccessible state. See ACCESS-SETUP.md for the unapplied migrations and configuration.
 
 Google OAuth callback to register on the existing Google web client: `https://ohgudqjjbloagcztxviz.supabase.co/auth/v1/callback`. Retain VyKnotEsh’s existing callback. The user must enter the client ID and secret in the Rewatch Google provider form and save it.
+
+Supabase Google provider is now enabled. Login testing currently fails at Google with `redirect_uri_mismatch`; the new callback is prepared in the Google Cloud client form and awaits approval to save. Admin catalog migration is applied. Updated production build and 19 unit tests are being verified; production remains the previous demo.

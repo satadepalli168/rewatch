@@ -23,3 +23,9 @@ Five rewatch levels are stored separately from the film's star rating. Choose wa
 Director's Cut stores up to 100 song/scene/dialogue/other highlights per film, each with a name, optional creator, HTTPS link, note, tags, and favorite star. Edit, unstar, or remove saved moments from the film dialog. Data lives in the user's RLS-protected library row; local design/demo data remains device-only.
 
 Favorite moments influence other titles using shared film genres, known directors, music genre, and user-supplied mood/genre tags. This does not infer acoustic similarity or match composers without catalog metadata. A song from a never-rewatch film can still influence other recommendations. Repeated stars within the same film do not multiply its influence.
+
+## Admin database console
+
+`database/admin-catalog.sql` is applied. The owner can browse paginated titles, watch journals, and activity. Titles support add/edit and optional poster uploads to the existing poster bucket. Delete sets `deleted_at`; Restore clears it. Authenticated hard-delete privileges are revoked to prevent cascades from erasing journals. Subscribers only read active catalog titles and their own journals/activity; private settings and auth credentials are never exposed by the console.
+
+Google sign-in is enabled in Supabase. The OAuth test reached Google but failed with `redirect_uri_mismatch`: the new project's callback still needs to be saved on the existing Google client. The callback field is prepared in Google Cloud, awaiting confirmation. Real owner login and browser verification of the Admin CRUD flow remain pending that change.
