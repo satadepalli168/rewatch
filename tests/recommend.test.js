@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {catalog} from '../src/catalog.js';
+import {recommend} from '../src/recommend.js';
+const filters={genre:'Any genre',language:'Any language',time:'',kind:'all',mood:'Relaxed',company:'Alone'};
+test('strict filters never return a title in the wrong language or over time',()=>{const result=recommend(catalog,{...filters,language:'English',time:'120'});assert.ok(result.length);assert.ok(result.every(m=>m.language==='English'&&m.runtime<=120));});
+test('no match remains empty rather than violating user preferences',()=>assert.deepEqual(recommend(catalog,{...filters,language:'Telugu',time:'30'}),[]));
+test('saved taste raises related titles',()=>{const before=recommend(catalog,filters).find(m=>m.id==='movie-194');const after=recommend(catalog,filters,{'movie-313369':{rewatch:true}}).find(m=>m.id==='movie-194');assert.ok(after.score>before.score);});
+test('skipping a title prioritizes alternatives',()=>assert.notEqual(recommend(catalog,filters,{},[],['movie-313369'])[0].id,'movie-313369'));
+test('helpful feedback changes subsequent ranking',()=>{const before=recommend(catalog,filters).find(m=>m.id==='movie-157336');const after=recommend(catalog,filters,{},[{type:'recommendation_helpful',title_id:'movie-157336'}]).find(m=>m.id==='movie-157336');assert.equal(after.score,before.score+1);});
+test('show filter and unique source identities',()=>{assert.ok(recommend(catalog,{...filters,kind:'tv'}).every(m=>m.kind==='tv'));assert.equal(new Set(catalog.map(m=>m.id)).size,catalog.length);});
