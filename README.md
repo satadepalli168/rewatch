@@ -80,3 +80,7 @@ Add `TMDB_READ_TOKEN` to `.env`, then run `npm run import:telugu` with Node 22+.
 If `SUPABASE_URL` and `SUPABASE_SECRET_KEY` are also configured, each record is upserted into the new Rewatch database. Without them, the local catalog still powers the preview after rebuilding. No secret is included in the exported JSON. Failed records/windows are recorded and cause a nonzero exit; the UI labels partial imports. Coverage is TMDB's catalog of Telugu-original theatrical/film entries with release dates, excluding adult/video entries; it does not guarantee every film ever made, undated releases, or Telugu dubs of other-language originals.
 
 Open `/#swipe` or choose **Swipe movies**. Drag left to skip, right to save and advance. A colored stamp follows your drag. Buttons and left/right keyboard arrows provide the same behavior. Choose **Telugu · 2010 onward** to limit the deck. The starter catalog is clearly labeled until a real import completes.
+
+## Latest: rewatch meter, Director's Cut, and private Google access
+
+See [access setup](docs/ACCESS-SETUP.md) for provisioning and rollout status. The production entry point now requires Google login; it remains disabled until the new Supabase project and owner Gmail are configured. The previous public demo is no longer the production entry flow.
