@@ -9,7 +9,8 @@
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --test",
     "import:tmdb": "node --env-file=.env scripts/import-tmdb.mjs",
-    "import:telugu": "node --env-file=.env scripts/import-telugu.mjs"
+    "import:telugu": "node --env-file=.env scripts/import-telugu.mjs",
+    "import:streaming": "node --env-file=.env scripts/import-streaming.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.57.4",

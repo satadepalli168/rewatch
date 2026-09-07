@@ -20,3 +20,5 @@ Use `/#login` for the Google login screen and `/#home` for the personal home. Si
 ## Latest screen and feed update
 
 Production deployment `dpl_6xJC14qGQ2DCG4PxZ7WSwuYWsqm4` is READY at https://rewatch-opal.vercel.app/. Includes dedicated Login/Home links, persistent swipe preferences, Saved/Hidden lists, five-language swipe discovery from 2000, and full-catalog search with save controls. `swipe_preferences` migration is applied. Build and 25 tests pass. See `SWIPE-FEED.md` for cooldown behavior and catalog limits.
+
+Streaming filter update: production deployment `dpl_Ah9Bav8o2J8dop77p4azxC9Z665P` is READY. Kannada, country selection, and seven service filters are published. Build and 30 tests pass. Bulk streaming/Kannada import is prepared but has NOT run because TMDB_READ_TOKEN is missing; see STREAMING-IMPORT.md.

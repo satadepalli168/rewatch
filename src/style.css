@@ -19,3 +19,5 @@
 .swipe-languages{flex-wrap:wrap;justify-content:center}.swipe-intro{flex-wrap:wrap}.swipe-controls{flex-wrap:wrap}
 
 .search-save{width:100%;margin-top:12px}.search-save[aria-pressed="true"]{color:var(--accent)}
+
+.streaming-filters{margin:18px 0;align-items:end}.streaming-filters>.small{max-width:330px;line-height:1.5;padding-bottom:8px}.streaming-filters a{color:var(--accent)}

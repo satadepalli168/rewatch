@@ -30,7 +30,7 @@ test('exhausted feed never recycles excluded or postponed titles',()=>{
  assert.deepEqual(picks({},now,['a']),[]);
  assert.deepEqual(picks(swipePatch('later',now)),[]);
 });
-test('swipe supports all five languages and includes 2000 but excludes 1999 and shows',()=>{
- const data=['Telugu','Hindi','English','Tamil','Malayalam'].map((language,i)=>({...film,language,id:String(i)}));
- assert.equal(swipeCatalog([...data,{...film,year:1999},{...film,kind:'tv'},{...film,language:'Japanese'}]).length,5);
+test('swipe supports all six languages and includes 2000 but excludes 1999 and shows',()=>{
+ const data=['Telugu','Hindi','English','Tamil','Malayalam','Kannada'].map((language,i)=>({...film,language,id:String(i)}));
+ assert.equal(swipeCatalog([...data,{...film,year:1999},{...film,kind:'tv'},{...film,language:'Japanese'}]).length,6);
 });
