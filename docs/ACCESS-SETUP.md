@@ -1,6 +1,6 @@
 # Owner-only Google access
 
-Production now opens on a Google-only login screen. Without a configured Supabase project, the Google button is disabled; there is no production guest bypass. `?design=1` is available only in Vite's development mode for local design checks, and is compiled out of production.
+The prepared app build opens on a Google-only login screen. Production still serves the previous demo until Google setup is complete. Without a configured Supabase project, the Google button is disabled; there is no production guest bypass. `?design=1` is available only in Vite's development mode for local design checks, and is compiled out of production.
 
 ## Required provisioning
 
@@ -14,7 +14,7 @@ Production now opens on a Google-only login screen. Without a configured Supabas
 
 The owner has Admin and Subscriber screens in one session. The server derives owner status from the confirmed email and Google identity in canonical auth records, not client-writable metadata. The owner can open new subscriber registration in Admin. New registrants receive Subscriber access only. Closing registration blocks new accounts; previously admitted subscribers keep access. Enrollment changes are audited in a private table.
 
-This access schema is prepared, not applied: the new organization/project and sole owner's Gmail are still awaiting user input. OAuth and RLS integration checks cannot run until provisioning is complete. Google Cloud client credentials are configured server-side only.
+The schema is applied to project `ohgudqjjbloagcztxviz` in organization `hubjcbzcusxdkxxinusu` (Rewatch - Personal Cinemate), Free plan, us-west-1. The owner-provided Gmail is configured in the private settings table and enrollment is closed. The Before User Created hook is enabled, email/password and anonymous sign-in are disabled, and production plus local port 5175 return URLs are configured. Twelve starter titles are seeded. Database assertions verified the owner hook, blocked alternate email, blocked non-Google signup, and anonymous membership denial. Security advisors reported only informational notices for intentionally inaccessible private subscriber/audit tables. Google client credentials, the Google Cloud callback registration, real login verification, and deployment remain pending. Google Cloud client credentials are configured server-side only.
 
 ## Rewatch meter and Director’s Cut
 
