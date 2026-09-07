@@ -72,3 +72,11 @@ The SQL is prepared but must be applied and verified against the new project. Re
 - Curated album/interview links using imported IDs, instead of search links; YouTube Music currently has no account connection here.
 - Recommendation impression IDs and deduplicated outcome attribution; complete paginated history and production analytics. Current account event loading is limited to the latest 5,000 events and the catalog to 1,000 titles.
 - Native iOS/Android client if needed. This release is a mobile-responsive web app, not a native app.
+
+## Telugu movies from 2010 onward
+
+Add `TMDB_READ_TOKEN` to `.env`, then run `npm run import:telugu` with Node 22+. The importer discovers Telugu-original movies month by month from January 2010 through today, follows every result page, deduplicates IDs, fetches posters and credits, retries rate limits, and writes `public/telugu-catalog.json`. It resumes from saved movie records on rerun. Optional `IMPORT_FROM_YEAR` and `IMPORT_TO_DATE` constrain the range.
+
+If `SUPABASE_URL` and `SUPABASE_SECRET_KEY` are also configured, each record is upserted into the new Rewatch database. Without them, the local catalog still powers the preview after rebuilding. No secret is included in the exported JSON. Failed records/windows are recorded and cause a nonzero exit; the UI labels partial imports. Coverage is TMDB's catalog of Telugu-original theatrical/film entries with release dates, excluding adult/video entries; it does not guarantee every film ever made, undated releases, or Telugu dubs of other-language originals.
+
+Open `/#swipe` or choose **Swipe movies**. Drag left to skip, right to save and advance. A colored stamp follows your drag. Buttons and left/right keyboard arrows provide the same behavior. Choose **Telugu · 2010 onward** to limit the deck. The starter catalog is clearly labeled until a real import completes.
