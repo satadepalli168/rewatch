@@ -16,3 +16,7 @@ The approved Google callback was saved on the existing Google client, preserving
 ## Login and home screens
 
 Use `/#login` for the Google login screen and `/#home` for the personal home. Signed-in members can open Login without ending their session, then use **Open my home** to return. Signed-out or unapproved accounts cannot access the personal home through a direct link. Home navigation, the account button, and browser Back/Forward support these screens.
+
+## Latest screen and feed update
+
+Production deployment `dpl_6xJC14qGQ2DCG4PxZ7WSwuYWsqm4` is READY at https://rewatch-opal.vercel.app/. Includes dedicated Login/Home links, persistent swipe preferences, Saved/Hidden lists, five-language swipe discovery from 2000, and full-catalog search with save controls. `swipe_preferences` migration is applied. Build and 25 tests pass. See `SWIPE-FEED.md` for cooldown behavior and catalog limits.

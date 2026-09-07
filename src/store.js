@@ -9,9 +9,10 @@ export async function setEnrollment(enabled){if(!db||access.role!=='admin')throw
 
 export let library={}; export let events=[];
 function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}}
+async function loadLibrary(){const rows=[];for(let offset=0;;offset+=1000){const {data,error}=await db.from('library').select('*').eq('user_id',user.id).order('title_id').range(offset,offset+999);if(error)return {error};rows.push(...data);if(data.length<1000)return {data:rows};}}
 export async function initialize(){
  if(db){const {data,error}=await db.auth.getSession();if(error)throw error;user=data.session?.user||null;}
- if(user){await refreshAccess();if(!access.allowed)return;const results=await Promise.all([db.from('library').select('*').eq('user_id',user.id),db.from('events').select('*').eq('user_id',user.id).order('created_at',{ascending:false}).limit(5000)]);for(const r of results)if(r.error)throw r.error;library=Object.fromEntries(results[0].data.map(r=>[r.title_id,r]));events=results[1].data;}
+ if(user){await refreshAccess();if(!access.allowed)return;const results=await Promise.all([loadLibrary(),db.from('events').select('*').eq('user_id',user.id).order('created_at',{ascending:false}).limit(5000)]);for(const r of results)if(r.error)throw r.error;library=Object.fromEntries(results[0].data.map(r=>[r.title_id,r]));events=results[1].data;}
  else{library=read('rewatch-demo-library',{});events=read('rewatch-demo-events',[]);}
 }
 export async function save(id,patch){if(user&&!access.allowed)throw new Error('This Google account does not have access.');const value={...applyTastePatch(library[id]||{},patch),title_id:id};if(user){const {error}=await db.from('library').upsert({...value,user_id:user.id},{onConflict:'user_id,title_id'});if(error)throw error;}else localStorage.setItem('rewatch-demo-library',JSON.stringify({...library,[id]:value}));library[id]=value;}

@@ -1,7 +1,8 @@
-export function recommend(catalog, filters, library={}, events=[], excluded=[]) {
+import {feedEligible} from './feed.js';
+export function recommend(catalog, filters, library={}, events=[], excluded=[], now=Date.now()) {
  const preferred=Object.entries(library).filter(([,v])=>v.rewatch_meter>=4||(!v.rewatch_meter&&(v.rewatch||v.rating>=4))).flatMap(([id])=>catalog.find(m=>m.id===id)?.genres||[]);
  const favoriteFilms=catalog.map(movie=>({movie,moments:(library[movie.id]?.director_cuts||[]).filter(c=>c.starred)})).filter(f=>f.moments.length);
- return catalog.filter(m=>library[m.id]?.rewatch_meter!==1).filter(m=>(filters.genre==='Any genre'||m.genres.includes(filters.genre))&&(filters.language==='Any language'||m.language===filters.language)&&(filters.kind==='all'||m.kind===filters.kind)&&(!filters.time||m.runtime!=null&&m.runtime<=Number(filters.time))).map(m=>{
+ return catalog.filter(m=>!excluded.includes(m.id)&&feedEligible(library[m.id],now)&&library[m.id]?.rewatch_meter!==1).filter(m=>(filters.genre==='Any genre'||m.genres.includes(filters.genre))&&(filters.language==='Any language'||m.language===filters.language)&&(filters.kind==='all'||m.kind===filters.kind)&&(!filters.time||m.runtime!=null&&m.runtime<=Number(filters.time))).map(m=>{
   const reasons=[];let score=0;
   if(m.moods?.includes(filters.mood)){score+=5;reasons.push(`Fits your ${filters.mood.toLowerCase()} mood`);}
   if(m.genres.some(g=>preferred.includes(g))){score+=3;reasons.push('Similar to stories you loved');}
@@ -26,7 +27,7 @@ export function recommend(catalog, filters, library={}, events=[], excluded=[]) 
   if(filters.holiday==='Holiday'&&m.genres.includes('Family'))score++;
   score+=events.filter(e=>e.title_id===m.id&&e.type==='recommendation_helpful').length;
   score-=events.filter(e=>e.title_id===m.id&&e.type==='recommendation_skip').length*3;
-  if(excluded.includes(m.id))score-=100;
+  if(library[m.id]?.saved){score+=4;reasons.unshift('From your saved list');}
   return {...m,score,reasons:reasons.length?reasons:['A discovery from your selected filters']};
  }).sort((a,b)=>b.score-a.score);
 }
