@@ -1,0 +1,7 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {normalizeStoryboard,sectionsFor,watchPlaces} from '../src/storyboard-data.js';
+test('templates retain independent notes and shared memories',()=>{const b=normalizeStoryboard({memory:'With my family',firstWatch:'Re-release',boards:{plain:[{heading:'Mine',note:'Keep this'}]}});b.template='three-act';b.boards['three-act']=sectionsFor(b,'three-act');b.boards['three-act'][0].note='The opening';const saved=normalizeStoryboard(JSON.parse(JSON.stringify(b)));assert.equal(saved.boards.plain[0].note,'Keep this');assert.equal(saved.memory,'With my family');assert.equal(saved.boards['three-act'][0].note,'The opening');});
+test('first watch choices and optional fields validate',()=>{for(const firstWatch of watchPlaces)assert.equal(normalizeStoryboard({firstWatch}).firstWatch,firstWatch);assert.throws(()=>normalizeStoryboard({firstWatch:'Other'}));assert.equal(normalizeStoryboard().firstWatch,'');});
+test('limits prevent oversized and malformed notes',()=>{assert.throws(()=>normalizeStoryboard({notes:'a'.repeat(10001)}));assert.throws(()=>normalizeStoryboard({boards:{plain:Array(31).fill({})}}));assert.throws(()=>normalizeStoryboard({template:'unknown'}));assert.throws(()=>normalizeStoryboard({notes:{}}));});
+test('template defaults are independent copies',()=>{const a=sectionsFor({},'three-act');a[0].note='Personal';assert.equal(sectionsFor({},'three-act')[0].note,'');assert.equal(sectionsFor({},'fifteen-beat').length,15);});
