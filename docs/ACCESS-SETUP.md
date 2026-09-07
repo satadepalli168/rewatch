@@ -1,6 +1,6 @@
 # Owner-only Google access
 
-The prepared app build opens on a Google-only login screen. Production still serves the previous demo until Google setup is complete. Without a configured Supabase project, the Google button is disabled; there is no production guest bypass. `?design=1` is available only in Vite's development mode for local design checks, and is compiled out of production.
+Production opens on a Google-only login screen. Without a configured Supabase project, the Google button is disabled; there is no production guest bypass. `?design=1` is available only in Vite's development mode for local design checks, and is compiled out of production.
 
 ## Required provisioning
 
@@ -14,7 +14,7 @@ The prepared app build opens on a Google-only login screen. Production still ser
 
 The owner has Admin and Subscriber screens in one session. The server derives owner status from the confirmed email and Google identity in canonical auth records, not client-writable metadata. The owner can open new subscriber registration in Admin. New registrants receive Subscriber access only. Closing registration blocks new accounts; previously admitted subscribers keep access. Enrollment changes are audited in a private table.
 
-The schema is applied to project `ohgudqjjbloagcztxviz` in organization `hubjcbzcusxdkxxinusu` (Rewatch - Personal Cinemate), Free plan, us-west-1. The owner-provided Gmail is configured in the private settings table and enrollment is closed. The Before User Created hook is enabled, email/password and anonymous sign-in are disabled, and production plus local port 5175 return URLs are configured. Twelve starter titles are seeded. Database assertions verified the owner hook, blocked alternate email, blocked non-Google signup, and anonymous membership denial. Security advisors reported only informational notices for intentionally inaccessible private subscriber/audit tables. Google client credentials, the Google Cloud callback registration, real login verification, and deployment remain pending. Google Cloud client credentials are configured server-side only.
+The schema is applied to project `ohgudqjjbloagcztxviz` in organization `hubjcbzcusxdkxxinusu` (Rewatch - Personal Cinemate), Free plan, us-west-1. The owner-provided Gmail is configured in the private settings table and enrollment is closed. The Before User Created hook is enabled, email/password and anonymous sign-in are disabled, and production plus local port 5175 return URLs are configured. Twelve starter titles are seeded. Database assertions verified the owner hook, blocked alternate email, blocked non-Google signup, and anonymous membership denial. Security advisors reported only informational notices for intentionally inaccessible private subscriber/audit tables. Google client credentials and callback are configured; owner login and Admin catalog save are verified, and the connected build is deployed. Google Cloud client credentials are configured server-side only.
 
 ## Rewatch meter and Director’s Cut
 
@@ -28,4 +28,4 @@ Favorite moments influence other titles using shared film genres, known director
 
 `database/admin-catalog.sql` is applied. The owner can browse paginated titles, watch journals, and activity. Titles support add/edit and optional poster uploads to the existing poster bucket. Delete sets `deleted_at`; Restore clears it. Authenticated hard-delete privileges are revoked to prevent cascades from erasing journals. Subscribers only read active catalog titles and their own journals/activity; private settings and auth credentials are never exposed by the console.
 
-Google sign-in is enabled in Supabase. The OAuth test reached Google but failed with `redirect_uri_mismatch`: the new project's callback still needs to be saved on the existing Google client. The callback field is prepared in Google Cloud, awaiting confirmation. Real owner login and browser verification of the Admin CRUD flow remain pending that change.
+Google sign-in is enabled in Supabase. The new callback is saved on the existing Google client. Owner login, Admin catalog reads, and a catalog save passed against Supabase. Isolated browser fixtures also verified edit/save and Trash/Restore. Full alternate-account OAuth and cross-user isolation tests have not been exercised with real accounts; database-level hook assertions verified rejection of alternate emails and non-Google signups.
