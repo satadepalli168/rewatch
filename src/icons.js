@@ -1,3 +1,5 @@
+import House from 'lucide/dist/esm/icons/house.js';
+import LogIn from 'lucide/dist/esm/icons/log-in.js';
 import ArrowLeft from 'lucide/dist/esm/icons/arrow-left.js';
 import createElement from 'lucide/dist/esm/createElement.js';
 import icon0 from 'lucide/dist/esm/icons/rotate-ccw.js';
@@ -34,5 +36,5 @@ import icon30 from 'lucide/dist/esm/icons/music-2.js';
 import icon31 from 'lucide/dist/esm/icons/video.js';
 import icon32 from 'lucide/dist/esm/icons/tv-minimal.js';
 import icon33 from 'lucide/dist/esm/icons/thumbs-up.js';
-export const icons={'arrow-left':ArrowLeft,'rotate-ccw':icon0,'compass':icon1,'layers-2':icon2,'repeat-2':icon3,'notebook-pen':icon4,'chart-no-axes-combined':icon5,'users':icon6,'clapperboard':icon7,'sun-moon':icon8,'user-round':icon9,'search':icon10,'sparkles':icon11,'sliders-horizontal':icon12,'coffee':icon13,'smile':icon14,'heart':icon15,'sprout':icon16,'zap':icon17,'cloud-sun':icon18,'plus':icon19,'play':icon20,'info':icon21,'sparkle':icon22,'move-horizontal':icon23,'message-square':icon24,'star':icon25,'check':icon26,'arrow-right':icon27,'arrow-up-right':icon28,'x':icon29,'music-2':icon30,'video':icon31,'tv-minimal':icon32,'thumbs-up':icon33};
+export const icons={'house':House,'log-in':LogIn,'arrow-left':ArrowLeft,'rotate-ccw':icon0,'compass':icon1,'layers-2':icon2,'repeat-2':icon3,'notebook-pen':icon4,'chart-no-axes-combined':icon5,'users':icon6,'clapperboard':icon7,'sun-moon':icon8,'user-round':icon9,'search':icon10,'sparkles':icon11,'sliders-horizontal':icon12,'coffee':icon13,'smile':icon14,'heart':icon15,'sprout':icon16,'zap':icon17,'cloud-sun':icon18,'plus':icon19,'play':icon20,'info':icon21,'sparkle':icon22,'move-horizontal':icon23,'message-square':icon24,'star':icon25,'check':icon26,'arrow-right':icon27,'arrow-up-right':icon28,'x':icon29,'music-2':icon30,'video':icon31,'tv-minimal':icon32,'thumbs-up':icon33};
 export function createIcons(){document.querySelectorAll("i[data-lucide]").forEach(el=>{const node=icons[el.dataset.lucide];if(node){const svg=createElement(node);svg.setAttribute("aria-hidden","true");el.replaceWith(svg);}});}

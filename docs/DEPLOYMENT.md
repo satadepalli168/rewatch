@@ -12,3 +12,7 @@ Supabase project: `ohgudqjjbloagcztxviz`, organization `hubjcbzcusxdkxxinusu` (R
 The approved Google callback was saved on the existing Google client, preserving VyKnotEsh’s callback. Local owner login, Admin catalog reads and an unchanged catalog save passed against Supabase. The production Google login completed successfully and rendered the owner's authenticated dashboard with Admin and Subscriber controls.
 
 19 unit tests and the production build pass. Isolated browser fixtures verified catalog edit/save and Trash/Restore without changing real catalog data. The complete Telugu catalog import still needs a TMDB read token. Gemini enrichment is not enabled; see CATALOG-UPDATES.md.
+
+## Login and home screens
+
+Use `/#login` for the Google login screen and `/#home` for the personal home. Signed-in members can open Login without ending their session, then use **Open my home** to return. Signed-out or unapproved accounts cannot access the personal home through a direct link. Home navigation, the account button, and browser Back/Forward support these screens.
