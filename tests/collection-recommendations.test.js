@@ -21,7 +21,7 @@ test('songs and albums stay separate and artist matches rank first',()=>{
  assert.equal(normalizeMoment({type:'Album',title:'Album'},'id').type,'Album');
  assert.deepEqual(collectionPicks(catalog,library,{type:'songs',search:'missing'}),[]);
 });
-function response(){return {statusCode:200,headers:{},setHeader(k,v){this.headers[k]=v;},status(n){this.statusCode=n;return this;},json(value){this.body=value;return this;}};}
+function response(){return {statusCode:200,headers:{},setHeader(k,v){this.headers[k]=v;},end(value){this.body=JSON.parse(value);}};}
 test('music API validates queries before contacting provider',async()=>{
  const res=response();await handler({method:'GET',url:'/api/music?type=bad&q=a'},res);assert.equal(res.statusCode,400);
  const post=response();await handler({method:'POST',url:'/api/music'},post);assert.equal(post.statusCode,405);

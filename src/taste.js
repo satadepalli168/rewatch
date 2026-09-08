@@ -23,7 +23,7 @@ export function normalizeMoment(input,id) {
  if(creator.length>160||note.length>2000)throw new Error('Keep the artist under 160 characters and notes under 2,000.');
  const tags=[...new Set(String(input.tags||'').split(',').map(t=>t.trim().toLowerCase()).filter(Boolean))];
  if(tags.length>8||tags.some(t=>t.length>40))throw new Error('Use up to 8 short tags.');
- return {id,type:input.type,title,creator,note,tags,url:safeMomentUrl(input.url),starred:input.starred===true};
+ return {id,...(input.master_music_id?{master_music_id:String(input.master_music_id)}:{}),type:input.type,title,creator,note,tags,url:safeMomentUrl(input.url),starred:input.starred===true};
 }
 export function applyTastePatch(previous,patch) {
  if(Object.hasOwn(patch,'rating')&&!validRating(patch.rating))throw new Error('Choose a rating from 0.25 to 5 in quarter-point steps.');

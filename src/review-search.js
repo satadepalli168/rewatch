@@ -1,5 +1,5 @@
+import {searchReviews} from '../backend/features/reviews/repository.js';
 import {matchesReviewToken,taggedReview} from './review-tags.js';
-import {publicReviewColumns} from './public-cinema.js';
 export function mountReviewSearch(root,{db,catalog,library,esc,initial=''}){
  let query=initial,page=0,version=0;
  root.innerHTML=`<section class="review-search-page"><div class="eyebrow">FOLLOW THE CONVERSATION</div><h1>Find a voice. Follow a tag.</h1><p class="muted">Search reviews for a cast or crew mention, or a hashtag.</p><form class="review-tag-search"><label>Mention or hashtag<input name="q" type="search" maxlength="160" placeholder="@EmmaStone or #ComfortWatch" aria-label="Search review mentions and hashtags"></label><button class="primary">Search reviews</button></form><div class="review-tag-results" aria-live="polite"></div></section>`;
@@ -7,7 +7,7 @@ export function mountReviewSearch(root,{db,catalog,library,esc,initial=''}){
  async function load(){const n=++version;if(!/^[@#][\p{L}\p{M}\p{N}_]+$/u.test(query)){results.innerHTML='<p class="muted">Enter a complete @Name or #Hashtag. Use underscores instead of spaces.</p>';return;}
   results.innerHTML='<p>Finding reviews…</p>';try{
    let rows=[];
-   if(db){const r=await db.from('public_reviews').select(publicReviewColumns).ilike('review',`%${query.replace(/[\\%_]/g,'\\$&')}%`).order('published_at',{ascending:false}).order('id').range(page*30,page*30+29);if(r.error)throw r.error;rows=r.data;}
+   if(db){const r=await searchReviews(db,query,page);if(r.error)throw r.error;rows=r.data;}
    else rows=JSON.parse(localStorage.getItem('rewatch-demo-public-reviews')||'[]').filter(r=>r.review.toLowerCase().includes(query.toLowerCase())).slice(page*30,page*30+30);
    if(n!==version||!root.isConnected)return;
    const publicMatches=rows.filter(r=>matchesReviewToken(r.review,query));

@@ -1,3 +1,7 @@
+# Historical deployment notes
+
+For current architecture and operational instructions, see [the app guide](APP-GUIDE.md). Deployment IDs and test counts below are historical snapshots.
+
 # Deployment status
 
 Production: https://rewatch-opal.vercel.app

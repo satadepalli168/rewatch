@@ -1,8 +1,10 @@
+import {listReviews,readPublicReview} from '../backend/features/reviews/repository.js';
+import {similarTitles} from './similar-titles.js';
 import {validRating} from './rating.js';
 import {taggedReview} from './review-tags.js';
 import {imageUrl} from './catalog.js';
 import {rewatchLevels} from './taste.js';
-export const publicReviewColumns='id,title_id,author_name,review,rewatch_meter,rating,published_at';
+export {publicReviewColumns} from '../backend/features/reviews/repository.js';
 export function publicRoute(hash){
  if(!hash.startsWith('#film/'))return null;
  const [path,query='']=hash.slice(6).split('?');
@@ -16,27 +18,27 @@ export function publishedPayload({id,userId,author,review,meter,rating}){
  if(!validRating(stars))throw new Error('Choose a rating from 0.25 to 5 in quarter-point steps.');
  return {user_id:userId,title_id:id,author_name:String(author||'Rewatch member').trim().slice(0,60)||'Rewatch member',review:String(review).trim(),rewatch_meter:Number(meter),rating:stars};
 }
-export function mountPublicCinema(root,{db,catalog,user,allowed,library,save,login,esc,toast,onWrite}){
+export function mountPublicCinema(root,{db,catalog,user,allowed,library,save,login,esc,toast,onWrite,embedded=false}){
  let version=0,timer=null,page=0,search='',language='',reviewPage=0;
  const route=publicRoute(location.hash);
- document.title='Do you want to rewatch it? | Rewatch';
+ document.title=route?'Rewatch review | Rewatch':'Browse films | Rewatch';
  const navigate=hash=>{location.hash=hash;};
  const signIn=(id=null)=>{sessionStorage.setItem('rewatch-login-return',location.hash);if(id)sessionStorage.setItem('rewatch-login-save',id);else sessionStorage.removeItem('rewatch-login-save');navigate('#login');};
  const poster=m=>m.poster?`<img src="${esc(imageUrl(m.poster))}" alt="${esc(m.title)} poster" loading="lazy">`:'<div class="poster-fallback">Poster unavailable</div>';
- root.innerHTML=`<div class="public-cinema"><header class="public-header"><a class="brand" href="#browse">↻ rewatch<span class="brand-dot">.</span></a><div><button data-public-theme>Light / dark</button><button data-public-login>${allowed?'My home':'Log in to Rewatch'}</button></div></header><main><div id="public-body"></div></main><footer>Rewatch · Personal Cinemate <span>Catalog: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</span></footer></div>`;
+ if(embedded)root.innerHTML='<div class="public-cinema embedded-cinema"><div id="public-body"></div></div>';
+ else {root.innerHTML=`<div class="public-cinema"><header class="public-header"><a class="brand" href="#browse">↻ rewatch<span class="brand-dot">.</span></a><div><button data-public-theme>Light / dark</button><button data-public-login>${allowed?'My home':'Log in to Rewatch'}</button></div></header><main><div id="public-body"></div></main><footer>Rewatch · Personal Cinemate <span>Catalog: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</span></footer></div>`;
  root.querySelector('[data-public-login]').onclick=()=>allowed?navigate('#home'):signIn();
- root.querySelector('[data-public-theme]').onclick=()=>{const theme=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=theme;localStorage.setItem('rewatch-theme',theme);};
+ root.querySelector('[data-public-theme]').onclick=()=>{const theme=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=theme;localStorage.setItem('rewatch-theme',theme);};}
  const body=root.querySelector('#public-body');
  const current=n=>root.contains(body)&&root.isConnected&&n===version;
  const localReviews=()=>JSON.parse(localStorage.getItem('rewatch-demo-public-reviews')||'[]');
  const bindImages=()=>body.querySelectorAll('img').forEach(img=>img.onerror=()=>{img.hidden=true;img.parentElement.classList.add('image-unavailable');});
  async function browse(){
-  body.innerHTML=`<section class="public-intro"><div class="eyebrow">SOME STORIES DESERVE ANOTHER WATCH</div><h1>Do you want to<br><em>rewatch it?</em></h1><p>Discover the films people return to. Read their reviews, find your next favorite, and make it part of your journal.</p></section><form id="public-search-form" class="public-search"><label>Find a movie or show<input type="search" name="title" placeholder="Search the global catalog…" aria-label="Search all movies and shows"></label><label>Language<select name="language"><option value="">All languages</option>${['Telugu','Hindi','English','Tamil','Malayalam','Kannada'].map(l=>`<option>${l}</option>`).join('')}</select></label><button type="submit">Search</button></form><div id="public-results" aria-live="polite"></div>`;
+  body.innerHTML=`<section class="public-intro"><div class="eyebrow">SOME STORIES DESERVE ANOTHER WATCH</div><h1>Find your next<br><em>great story.</em></h1><p>Explore films and shows, read rewatch reviews, and save what stays with you.</p></section><form id="public-search-form" class="public-search"><label>Find a movie or show<input type="search" name="title" placeholder="Search for a film or show…" aria-label="Search all movies and shows"></label><label>Language<select name="language"><option value="">All languages</option>${['Telugu','Hindi','English','Tamil','Malayalam','Kannada'].map(l=>`<option>${l}</option>`).join('')}</select></label><button class="primary" type="submit">Find films →</button></form><div id="public-results" aria-live="polite"></div>`;
   const form=body.querySelector('form'),results=body.querySelector('#public-results');
   async function load(){const n=++version;results.innerHTML='<p>Finding stories…</p>';try{
    let titles;
-   if(db){let q=db.from('titles').select('id,title,year,kind,language,original_language,edition_type,poster').is('deleted_at',null).order('title').order('id').range(page*24,page*24+23);if(search)q=q.ilike('title',`%${search.replace(/[\\%_]/g,'\\$&')}%`);if(language)q=q.eq('language',language);const r=await q;if(r.error)throw r.error;titles=r.data;}
-   else titles=catalog.filter(m=>m.title.toLowerCase().includes(search.toLowerCase())&&(!language||m.language===language)).slice(page*24,page*24+24);
+   titles=catalog.filter(m=>m.title.toLowerCase().includes(search.toLowerCase())&&(!language||m.language===language)).sort((a,b)=>a.title.localeCompare(b.title)||a.id.localeCompare(b.id)).slice(page*24,page*24+24);
    if(!current(n))return;
    results.innerHTML=`<div class="movie-grid">${titles.map(m=>`<article class="movie-card"><a class="poster" href="#film/${encodeURIComponent(m.id)}">${poster(m)}</a><a class="card-title" href="#film/${encodeURIComponent(m.id)}">${esc(m.title)}</a><p class="small muted">${m.year} · ${esc(m.language)} · ${m.edition_type==='dubbed'?'Dubbed':'Original'}</p><a href="#film/${encodeURIComponent(m.id)}">Read rewatch reviews →</a></article>`).join('')}</div>${!titles.length?'<p>No matching titles. Try another search.</p>':''}<div class="public-pagination"><button data-prev ${page===0?'disabled':''}>Previous</button><span>Page ${page+1}</span><button data-next ${titles.length<24?'disabled':''}>Next</button></div>`;
    results.querySelector('[data-prev]').onclick=()=>{page--;load();};results.querySelector('[data-next]').onclick=()=>{page++;load();};bindImages();
@@ -47,10 +49,10 @@ export function mountPublicCinema(root,{db,catalog,user,allowed,library,save,log
  async function film(){
   const n=++version;body.innerHTML='<p>Loading this story…</p>';
   try{
-   let movie;if(db){const r=await db.from('titles').select('id,title,year,kind,language,original_language,edition_type,poster,overview,genres').eq('id',route.id).is('deleted_at',null).maybeSingle();if(r.error)throw r.error;movie=r.data;}else movie=catalog.find(m=>m.id===route.id);
+   const movie=catalog.find(m=>m.id===route.id);
    if(!current(n))return;if(!movie){body.innerHTML='<h1>This title is unavailable.</h1><a href="#browse">Search movies and shows</a>';return;}
    document.title=`${movie.title} · Rewatch review | Rewatch`;
-   body.innerHTML=`<a href="#browse">← Search movies and shows</a><section class="public-film"><div class="public-film-poster">${poster(movie)}</div><div><div class="eyebrow">HERE IS MY REWATCH REVIEW OF THIS FILM</div><h1>${esc(movie.title)}</h1><p>${movie.year} · ${esc(movie.language)} · ${movie.edition_type==='dubbed'?`Dubbed · Original: ${esc(movie.original_language)}`:'Original'}</p><p class="muted">${esc(movie.overview)}</p><button class="primary" data-public-save>${allowed?'Save to my journal':'Log in to Rewatch · Save to my journal'}</button>${allowed?'<button data-public-write>Write my rewatch review</button>':'<p class="small muted">Browse freely. Journal and review publishing require an approved Google account.</p>'}</div></section><section class="public-reviews"><h2>Rewatch reviews</h2><p class="muted">Ratings and reviews from the people who watched it.</p><div id="public-review-list" aria-live="polite"></div></section>`;
+   body.innerHTML=`<a href="#browse">← Search movies and shows</a><section class="public-film"><div class="public-film-poster">${poster(movie)}</div><div><div class="eyebrow">EXPLORE THIS STORY</div><h1>${esc(movie.title)}</h1><p>${movie.year} · ${esc(movie.language)} · ${movie.edition_type==='dubbed'?`Dubbed · Original: ${esc(movie.original_language)}`:'Original'}</p><p class="muted">${esc(movie.overview)}</p><button class="primary" data-public-save>${allowed?'Save to my journal':'Log in to Rewatch · Save to my journal'}</button>${allowed?'<button data-public-write>Write my rewatch review</button>':'<p class="small muted">Browse freely. Journal and review publishing require an approved Google account.</p>'}</div></section><section class="next-films"><div class="eyebrow">BECAUSE YOU CHOSE ${esc(movie.title)}</div><h2>What to watch next</h2><p class="muted">Related stories, matched by cast, director, and genre.</p><div class="movie-grid">${similarTitles(catalog,movie.id,library).slice(0,6).map(m=>`<article class="movie-card"><a class="poster" href="#film/${encodeURIComponent(m.id)}">${poster(m)}</a><a class="card-title" href="#film/${encodeURIComponent(m.id)}">${esc(m.title)}</a><p class="small muted">${esc(m.reason)}</p></article>`).join('')||'<p>No related titles yet. Try another film from Browse.</p>'}</div></section><section class="public-reviews"><h2>Rewatch reviews</h2><p class="muted">Ratings and reviews from the people who watched it.</p><div id="public-review-list" aria-live="polite"></div></section>`;
    bindImages();const saveButton=body.querySelector('[data-public-save]');
    saveButton.onclick=async()=>{if(!allowed){signIn(movie.id);return;}saveButton.disabled=true;try{await save(movie.id,{saved:true,journal_removed:false});toast('Saved to your journal.');saveButton.textContent='Saved to my journal ✓';}catch(e){toast(e.message);}finally{saveButton.disabled=false;}};
    const write=body.querySelector('[data-public-write]');if(write)write.onclick=()=>onWrite(movie.id);
@@ -60,8 +62,8 @@ export function mountPublicCinema(root,{db,catalog,user,allowed,library,save,log
  async function reviews(id){
   const list=body.querySelector('#public-review-list');if(!list)return;list.innerHTML='<p>Loading reviews…</p>';const n=++version;
   try{
-   let rows,featured=null;if(db){const result=await db.from('public_reviews').select(publicReviewColumns).eq('title_id',id).order('published_at',{ascending:false}).order('id').range(reviewPage*20,reviewPage*20+19);if(result.error)throw result.error;rows=result.data;
-    if(route.review&&reviewPage===0){const r=await db.from('public_reviews').select(publicReviewColumns).eq('id',route.review).eq('title_id',id).maybeSingle();if(r.error)throw r.error;featured=r.data;}
+   let rows,featured=null;if(db){const result=await listReviews(db,id,reviewPage);if(result.error)throw result.error;rows=result.data;
+    if(route.review&&reviewPage===0){const r=await readPublicReview(db,id,route.review);if(r.error)throw r.error;featured=r.data;}
    }else{rows=localReviews().filter(r=>r.title_id===id);featured=rows.find(r=>r.id===route.review);}
    if(!current(n))return;const count=rows.length;if(featured)rows=[featured,...rows.filter(r=>r.id!==featured.id)];
    list.innerHTML=`${route.review&&reviewPage===0&&!featured?'<p class="muted">This shared review is no longer available. You can still explore the title below.</p>':''}${rows.map(r=>`<article class="public-review ${r.id===route.review?'featured-review':''}"><div class="eyebrow">${r.id===route.review?'SHARED REWATCH REVIEW':'REWATCH VERDICT'}</div><h3>${r.rating?`${r.rating}/5 stars`:'Not rated'}</h3><div hidden class="public-meter" aria-label="Rewatch meter ${r.rewatch_meter} of 5">${[1,2,3,4,5].map(v=>`<span class="${v<=r.rewatch_meter?'filled':''}"></span>`).join('')}</div><p class="public-review-copy">${taggedReview(r.review,esc)}</p><p class="small muted">${esc(r.author_name)}${r.rating?` · ${r.rating}/5 ★`:''} · ${esc(new Date(r.published_at).toLocaleDateString())}</p></article>`).join('')||'<div class="empty"><h3>No public rewatch reviews yet.</h3><p>Be the first to say whether this story deserves another watch.</p></div>'}<div class="public-pagination"><button data-review-prev ${reviewPage===0?'disabled':''}>Previous reviews</button><button data-review-next ${count<20?'disabled':''}>More reviews</button></div>`;

@@ -1,3 +1,4 @@
+import {imageUrl} from './catalog.js';
 import {mountMusicDiscovery} from './music-discovery.js';
 import {feedEligible} from './feed.js';
 import {inJournal} from './journal.js';
@@ -7,7 +8,7 @@ import {safeMomentUrl,normalizeMoment} from './taste.js';
 export function collectionItems(catalog,library,type='films') {
  const films=catalog.filter(m=>inJournal(library[m.id]));
  if(type==='films')return films;
- return films.flatMap(film=>(library[film.id].director_cuts||[]).filter(m=>!m.removed&&m.type===(type==='songs'?'Song':'Album')).map(m=>({...m,id:`${film.id}:${m.id}`,filmId:film.id,filmTitle:film.title,poster:film.poster,language:film.language,genres:m.tags||[]})));
+ return films.flatMap(film=>(library[film.id].director_cuts||[]).filter(m=>!m.removed&&!m.catalog_unavailable&&m.type===(type==='songs'?'Song':'Album')).map(m=>({...m,id:`${film.id}:${m.id}`,filmId:film.id,filmTitle:film.title,poster:m.poster||film.poster,language:m.language||film.language,genres:m.tags||[]})));
 }
 export function collectionPicks(catalog,library,{type='films',search='',language='',mood='',seed='',excluded=[]}={}) {
  const items=collectionItems(catalog,library,type);
@@ -32,7 +33,7 @@ export function collectionPicks(catalog,library,{type='films',search='',language
 export function mountCollectionRecommendations(root,{catalog,library,save,esc,photo,detail,toast}) {
  let type='films',search='',language='',mood='',seed='',seen=[],picked=null;
  const types=[['films','Films & shows'],['songs','Songs'],['albums','Albums']];
- const art=m=>type==='films'?photo(m):`<div class="music-art"><span>${type==='songs'?'♪':'◎'}</span><small>${esc(m.creator||m.filmTitle)}</small></div>`;
+ const art=m=>type==='films'?photo(m):m.poster?`<img src="${esc(imageUrl(m.poster))}" alt="${esc(m.title)} artwork" loading="lazy">`:`<div class="music-art"><span>${type==='songs'?'♪':'◎'}</span><small>${esc(m.creator||m.filmTitle)}</small></div>`;
  function render(){
   const items=collectionItems(catalog,library,type);
   const visible=items.filter(m=>(!language||m.language===language)&&[m.title,m.creator,m.filmTitle,...(m.cast||[])].filter(Boolean).join(' ').toLowerCase().includes(search.toLowerCase()));
@@ -47,10 +48,10 @@ export function mountCollectionRecommendations(root,{catalog,library,save,esc,ph
   };
   root.querySelectorAll('[data-manage-film]').forEach(b=>b.onclick=()=>detail(b.dataset.manageFilm));
   for(const [attribute,field] of [['data-remove-music','removed'],['data-hide-music','do_not_recommend']])root.querySelectorAll(`[${attribute}]`).forEach(b=>b.onclick=async()=>{b.disabled=true;try{const item=items.find(m=>m.id===b.getAttribute(attribute));await save(item.filmId,{director_cuts:library[item.filmId].director_cuts.map(m=>`${item.filmId}:${m.id}`===item.id?{...m,[field]:!item[field]}:m)});picked=null;seen=[];render();toast(field==='removed'?'Removed from your music collection.':'Music recommendation preference saved.');}catch(error){toast(error.message);b.disabled=false;}});
-  const discovery=root.querySelector('#new-music');if(discovery)mountMusicDiscovery(discovery,{type,items,esc,onSave:m=>{const details=root.querySelector('.collection-add');details.open=true;const f=details.querySelector('form');f.elements.title.value=m.title;f.elements.creator.value=m.creator||'';f.elements.url.value=m.url;f.elements.tags.value=m.genre||'';details.scrollIntoView({behavior:'smooth',block:'center'});f.elements.film.focus();toast('Choose the film to keep this music with, then save.');}});
-  const music=root.querySelector('#collection-music-form');if(music)music.onsubmit=async e=>{e.preventDefault();const button=e.submitter;button.disabled=true;try{
+  const discovery=root.querySelector('#new-music');if(discovery)mountMusicDiscovery(discovery,{type,items,esc,onSave:m=>{const details=root.querySelector('.collection-add');details.open=true;const f=details.querySelector('form');f.dataset.masterMusicId=m.canonical_key?m.id:'';f.elements.title.value=m.title;f.elements.creator.value=m.creator||'';f.elements.url.value=m.url;f.elements.tags.value=m.genre||'';details.scrollIntoView({behavior:'smooth',block:'center'});f.elements.film.focus();toast('Choose the film to keep this music with, then save.');}});
+  const music=root.querySelector('#collection-music-form');if(music)for(const key of ['title','creator','url'])music.elements[key].addEventListener('input',()=>{music.dataset.masterMusicId='';});if(music)music.onsubmit=async e=>{e.preventDefault();const button=e.submitter;button.disabled=true;try{
    const data=new FormData(music),id=data.get('film');
-   const moment=normalizeMoment({title:data.get('title'),creator:data.get('creator'),tags:data.get('tags'),url:data.get('url'),type:type==='songs'?'Song':'Album',starred:true},crypto.randomUUID());
+   const moment=normalizeMoment({master_music_id:music.dataset.masterMusicId,title:data.get('title'),creator:data.get('creator'),tags:data.get('tags'),url:data.get('url'),type:type==='songs'?'Song':'Album',starred:true},crypto.randomUUID());
    await save(id,{saved:true,journal_removed:false,director_cuts:[...(library[id]?.director_cuts||[]),moment]});toast(`${moment.type} saved to your collection.`);render();
   }catch(error){toast(error.message);button.disabled=false;}};
  }

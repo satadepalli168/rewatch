@@ -1,3 +1,7 @@
+import {refreshMusicCatalog,hydrateMusicMoment,persistMusicMoments} from '../backend/features/music/catalog.js';
+import {readAccess,updateEnrollment} from '../backend/features/auth/repository.js';
+import {readLibrary,writeLibrary} from '../backend/features/library/repository.js';
+import {readActivity,writeActivity} from '../backend/features/activity/repository.js';
 import {normalizeStoryboard} from './storyboard-data.js';
 import {applyTastePatch} from './taste.js';
 import {createClient} from '@supabase/supabase-js';
@@ -5,17 +9,21 @@ const url=import.meta.env.VITE_SUPABASE_URL,key=import.meta.env.VITE_SUPABASE_PU
 export const db=url&&key?createClient(url,key):null;
 export let user=null;
 export let access={allowed:false,role:'none',subscriber_enrollment:false};
-export async function refreshAccess(){if(!db||!user)return access;const {data,error}=await db.rpc('get_app_access');if(error)throw error;access=data;return access;}
-export async function setEnrollment(enabled){if(!db||access.role!=='admin')throw new Error('Admin access required.');const {error}=await db.rpc('set_subscriber_enrollment',{enabled});if(error)throw error;await refreshAccess();}
+export async function refreshAccess(){if(!db||!user)return access;const {data,error}=await readAccess(db);if(error)throw error;access=data;return access;}
+export async function setEnrollment(enabled){if(!db||access.role!=='admin')throw new Error('Admin access required.');const {error}=await updateEnrollment(db,enabled);if(error)throw error;await refreshAccess();}
 
 export let library={}; export let events=[];
 function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}}
-async function loadLibrary(){const rows=[];for(let offset=0;;offset+=1000){const {data,error}=await db.from('library').select('*').eq('user_id',user.id).order('title_id').range(offset,offset+999);if(error)return {error};rows.push(...data);if(data.length<1000)return {data:rows};}}
 export async function initialize(){
  if(db){const {data,error}=await db.auth.getSession();if(error)throw error;user=data.session?.user||null;}
- if(user){await refreshAccess();if(!access.allowed)return;const results=await Promise.all([loadLibrary(),db.from('events').select('*').eq('user_id',user.id).order('created_at',{ascending:false}).limit(5000)]);for(const r of results)if(r.error)throw r.error;library=Object.fromEntries(results[0].data.map(r=>[r.title_id,r]));events=results[1].data;}
+ if(user){await refreshAccess();if(!access.allowed)return;const results=await Promise.all([readLibrary(db,user.id),readActivity(db,user.id)]);for(const r of results)if(r.error)throw r.error;await refreshMusicCatalog(db);library=Object.fromEntries(results[0].data.map(r=>[r.title_id,{...r,director_cuts:(r.director_cuts||[]).map(hydrateMusicMoment)}]));events=results[1].data;}
  else{library=read('rewatch-demo-library',{});events=read('rewatch-demo-events',[]);}
 }
-export async function save(id,patch){if(user&&!access.allowed)throw new Error('This Google account does not have access.');if(Object.hasOwn(patch,'storyboard'))patch={...patch,storyboard:normalizeStoryboard(patch.storyboard)};const value={...applyTastePatch(library[id]||{},patch),title_id:id};if(user){const {error}=await db.from('library').upsert({...value,user_id:user.id},{onConflict:'user_id,title_id'});if(error)throw error;}else localStorage.setItem('rewatch-demo-library',JSON.stringify({...library,[id]:value}));library[id]=value;}
-export async function track(type,id,context={}){if(user&&!access.allowed)throw new Error('This Google account does not have access.');const event={id:crypto.randomUUID(),type,title_id:id,context,created_at:new Date().toISOString()};if(user){const {error}=await db.from('events').insert({...event,user_id:user.id});if(error)throw error;}else localStorage.setItem('rewatch-demo-events',JSON.stringify([...events,event]));events.push(event);}
-export async function login(){if(!db)throw new Error('Google sign-in will be available once the new Supabase project is connected.');const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin,queryParams:{prompt:'select_account'}}});if(error)throw error;}
+export async function save(id,patch){if(user&&!access.allowed)throw new Error('This Google account does not have access.');if(Object.hasOwn(patch,'storyboard'))patch={...patch,storyboard:normalizeStoryboard(patch.storyboard)};const value={...applyTastePatch(library[id]||{},patch),title_id:id};if(user){const persisted={...value,director_cuts:await persistMusicMoments(db,value.director_cuts||[])};const {error}=await writeLibrary(db,user.id,persisted);if(error)throw error;value.director_cuts=persisted.director_cuts;}else localStorage.setItem('rewatch-demo-library',JSON.stringify({...library,[id]:value}));library[id]={...value,director_cuts:(value.director_cuts||[]).map(hydrateMusicMoment)};}
+export async function track(type,id,context={}){if(user&&!access.allowed)throw new Error('This Google account does not have access.');const event={id:crypto.randomUUID(),type,title_id:id,context,created_at:new Date().toISOString()};if(user){const {error}=await writeActivity(db,user.id,event);if(error)throw error;}else localStorage.setItem('rewatch-demo-events',JSON.stringify([...events,event]));events.push(event);}
+export async function login(){
+ if(!db)throw new Error('Google sign-in will be available once the new Supabase project is connected.');
+ sessionStorage.setItem('rewatch-signing-in','1');
+ const overlay=document.createElement('div');overlay.className='auth-loading';overlay.setAttribute('role','status');overlay.setAttribute('aria-live','polite');overlay.innerHTML='<span class="auth-spinner" aria-hidden="true"></span><h1>Signing into Rewatch…</h1><p>Getting your cinema ready.</p>';document.body.append(overlay);
+ try{const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin,queryParams:{prompt:'select_account'}}});if(error)throw error;}catch(error){sessionStorage.removeItem('rewatch-signing-in');overlay.remove();throw error;}
+}

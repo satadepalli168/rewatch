@@ -1,3 +1,4 @@
+import {upsertCatalogTitle} from './catalog-upsert.mjs';
 import {readFile,writeFile,rename,mkdir} from 'node:fs/promises';
 import {monthWindows,normalizeMovie,discoverWindow} from './telugu-import-lib.mjs';
 const token=process.env.TMDB_READ_TOKEN;
@@ -31,7 +32,7 @@ for(const [start,end] of windows){
   try{
    let entry=movies.get(`movie-${movie.id}`);
    if(!entry){const detail=await request(`movie/${movie.id}`,{append_to_response:'credits,videos,watch/providers'});if(detail.original_language!=='te')throw new Error('Unexpected original language');entry=normalizeMovie(detail);}
-   if(db){const {error}=await db.from('titles').upsert(entry);if(error)throw error;}
+   if(db){await upsertCatalogTitle(db,entry);}
    movies.set(entry.id,entry);processed++;if(processed%20===0)await checkpoint();
   }catch(e){failures.push({id:movie.id,error:e.message});}
   await sleep(100);

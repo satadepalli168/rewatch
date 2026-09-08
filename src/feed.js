@@ -2,11 +2,12 @@ export const swipeLanguages=['Telugu','Hindi','English','Tamil','Malayalam','Kan
 export const DAY=24*60*60*1000;
 export function swipeCatalog(catalog){return catalog.filter(m=>m.kind==='movie'&&m.year>=2000&&swipeLanguages.includes(m.language));}
 export function feedEligible(entry={},now=Date.now()){
- return !entry.feed_hidden&&(!entry.recommend_after||Date.parse(entry.recommend_after)<=now);
+ return entry.status!=='never'&&!entry.feed_hidden&&(!entry.recommend_after||Date.parse(entry.recommend_after)<=now);
 }
 export function swipePatch(action,now=Date.now()){
  if(action==='hide')return {feed_hidden:true,recommend_after:null};
  if(action==='later')return {recommend_after:new Date(now+7*DAY).toISOString()};
+ if(action==='interested')return {interested:true,recommend_after:new Date(now+DAY).toISOString()};
  if(action==='save')return {saved:true,recommend_after:new Date(now+DAY).toISOString()};
  if(action==='restore')return {feed_hidden:false,recommend_after:null};
  throw new Error('Unknown swipe action');

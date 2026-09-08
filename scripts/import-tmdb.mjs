@@ -1,3 +1,4 @@
+import {upsertCatalogTitle} from './catalog-upsert.mjs';
 import {createClient} from '@supabase/supabase-js';
 import {catalog} from '../src/catalog.js';
 const {TMDB_READ_TOKEN,SUPABASE_URL,SUPABASE_SECRET_KEY}=process.env;
@@ -9,7 +10,7 @@ for(const seed of catalog){
  if(!response.ok)throw new Error(`TMDB ${seed.id}: HTTP ${response.status}`);
  const m=await response.json();
  const entry={...seed,title:m.title||m.name,year:Number((m.release_date||m.first_air_date||'').slice(0,4))||null,language:language.of(m.original_language),runtime:m.runtime||m.episode_run_time?.[0]||seed.runtime,genres:m.genres.map(g=>g.name),director:m.credits?.crew?.find(c=>c.job==='Director')?.name||m.created_by?.map(c=>c.name).join(', ')||seed.director,cast:m.credits?.cast?.slice(0,12).map(c=>c.name)||[],poster:m.poster_path,backdrop:m.backdrop_path,overview:m.overview,providers:m['watch/providers']?.results||{},videos:m.videos?.results?.filter(v=>v.site==='YouTube').map(v=>({title:v.name,key:v.key,type:v.type}))||[],imported_at:new Date().toISOString()};
- const {error}=await db.from('titles').upsert(entry);if(error)throw error;
+ await upsertCatalogTitle(db,entry);
  console.log(`Imported ${entry.title}`);
 }
 console.log('Catalog import completed. Provider availability is region-specific; refresh periodically.');

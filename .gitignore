@@ -9,3 +9,5 @@ public/telugu-catalog.json.tmp
 node_modules
 
 /catalog-import/
+
+supabase/.temp/
