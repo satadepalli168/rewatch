@@ -38,3 +38,5 @@ test('removed music disappears and blocked music never enters picks',()=>{
  assert.deepEqual(collectionItems(catalog,library,'songs').map(m=>m.title),['Hidden','Listen']);
  assert.deepEqual(collectionPicks(catalog,library,{type:'songs'}).map(m=>m.title),['Listen']);
 });
+
+test('movie and show collection tabs keep their respective media types',()=>{const c=[{id:'m',kind:'movie'},{id:'s',kind:'tv'}],l={m:{status:'watched'},s:{status:'watchlist'}};assert.deepEqual(collectionItems(c,l,'movies').map(m=>m.id),['m']);assert.deepEqual(collectionItems(c,l,'shows').map(m=>m.id),['s']);});

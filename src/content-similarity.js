@@ -35,7 +35,7 @@ const isFavorite = entry => entry && (entry.rewatch_meter >= 4 || (!entry.rewatc
 // Build once per recommendation request. Sparse vectors avoid Netclicks'
 // quadratic all-movies similarity matrix; the catalog index is reused.
 export function contentTaste(catalog, library) {
- const favorites = catalog.filter(movie => {const e=library[movie.id];return e?.status!=='never'&&!e?.feed_hidden&&(isFavorite(e)||(e?.interested&&!e.rewatch_meter&&(e.rating==null||e.rating>=4)));});
+ const favorites = catalog.filter(movie => {const e=library[movie.id];return e?.status!=='never'&&!e?.feed_hidden&&(isFavorite(e)||((e?.interested||(!e?.journal_removed&&(e?.saved||['watched','watching','watchlist'].includes(e?.status))))&&!e.rewatch_meter&&(e.rating==null||e.rating>=4)));});
  if (!favorites.length) return () => null;
  const vectors = indexFor(catalog);
  return movie => {
@@ -48,14 +48,14 @@ export function contentTaste(catalog, library) {
    let similarity = 0;
    const other = vectors.get(favorite.id);
    for (const [term, value] of vector) similarity += value * (other.get(term) || 0);
-   const interestedOnly=!isFavorite(library[favorite.id]);const score=similarity*(interestedOnly?4:6);if (similarity <= 0 || (best && score <= best.score)) continue;
+   const interestedOnly=!isFavorite(library[favorite.id]);const score=similarity*(interestedOnly?(library[favorite.id]?.interested?4:2):6);if (similarity <= 0 || (best && score <= best.score)) continue;
    const director = normalize(movie.director);
    const sameDirector = director && vector.has(`director:${director}`) && other.has(`director:${director}`);
    const sharedCast = (movie.cast || []).find(name => other.has(`cast:${normalize(name)}`) && vector.has(`cast:${normalize(name)}`));
    const reason = sameDirector ? `More from ${movie.director}, because you loved ${favorite.title}`
     : sharedCast ? `Shares cast with ${favorite.title}: ${sharedCast}`
     : `Shares genres with ${favorite.title}, a story you loved`;
-   best = {similarity, score: Math.min(6,score), reason:interestedOnly?`Because you’re interested in ${favorite.title}`:reason};
+   best = {similarity, score: Math.min(6,score), reason:interestedOnly?(library[favorite.id]?.interested?`Because you’re interested in ${favorite.title}`:`Related to ${favorite.title} in your collection`):reason};
   }
   return best;
  };

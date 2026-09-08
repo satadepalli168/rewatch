@@ -23,3 +23,7 @@ test('normalization preserves Kannada and source provider data',()=>{
  const m=normalizeStreamingMovie({id:1,title:'Example',original_language:'kn',release_date:'2022-01-01',genres:[]});
  assert.equal(m.language,'Kannada');assert.equal(m.year,2022);
 });
+
+test('country-specific services never match unsupported regions',()=>{const film={providers:{IN:{flatrate:[{provider_name:'Hulu'}]},US:{flatrate:[{provider_name:'Hotstar'}]}}};assert.equal(availableOn(film,'Hulu','IN'),false);assert.equal(availableOn(film,'Hotstar','US'),false);});
+
+test('service menus use regional options and the YouTube display label',async()=>{const {servicesForRegion}=await import('../src/streaming.js');const names=region=>servicesForRegion(region).map(s=>s.name);assert.ok(!names('IN').includes('Hulu'));assert.ok(names('US').includes('Hulu'));assert.ok(!names('US').includes('Hotstar'));assert.ok(names('IN').includes('YouTube'));assert.ok(!names('IN').includes('YouTube free'));});

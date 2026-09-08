@@ -20,8 +20,8 @@ test('normalizes whole names, ignores duplicate and missing metadata',()=>{
  assert.ok(Math.abs(taste(films[1]).score-6)<1e-10);
  assert.equal(taste(films[3]),null);
 });
-test('explicit low meter overrides old ratings; saving alone does not imply a favorite',()=>{
- for(const entry of [{rewatch_meter:1,rating:5,rewatch:true},{rewatch_meter:2,rating:5},{rewatch_meter:3,rating:5},{saved:true},{}])assert.equal(contentTaste(catalog,{favorite:entry})(catalog[1]),null);
+test('explicit low meter overrides old ratings; low meters override collection history',()=>{
+ for(const entry of [{rewatch_meter:1,rating:5,rewatch:true},{rewatch_meter:2,rating:5},{rewatch_meter:3,rating:5},{}])assert.equal(contentTaste(catalog,{favorite:entry})(catalog[1]),null);
 });
 test('taste changes immediately when a favorite is removed',()=>{
  const library={favorite:{rewatch:true}};
@@ -56,3 +56,5 @@ test('Interested shapes recommendations before any rating, but a low rating over
  assert.equal(contentTaste(movies,{a:{interested:true,rating:1}})(movies[1]),null);
  assert.equal(contentTaste(movies,{a:{interested:true,status:'never'}})(movies[1]),null);
 });
+
+test('collection history is a weaker signal than explicit favorites',()=>{const saved=contentTaste(catalog,{favorite:{saved:true}})(catalog[1]);const loved=contentTaste(catalog,{favorite:{rewatch:true}})(catalog[1]);assert.ok(saved.score>0&&saved.score<loved.score);assert.match(saved.reason,/collection/);assert.equal(contentTaste(catalog,{favorite:{saved:true,journal_removed:true}})(catalog[1]),null);});

@@ -10,3 +10,11 @@ test('starred songs influence related films; unstar removes influence',()=>{cons
 test('repeating favorite songs does not amplify recommendation weight',()=>{const c={starred:true,type:'Song',title:'Favorite',tags:[]};const one=recommend(catalog,filters,{'movie-313369':{director_cuts:[c]}});const many=recommend(catalog,filters,{'movie-313369':{director_cuts:Array(50).fill(c)}});assert.deepEqual(one.map(m=>m.score),many.map(m=>m.score));});
 test('unsafe or credential-bearing URLs rejected',()=>{for(const url of ['javascript:alert(1)','data:text/html,hi','https://user:pass@example.com'])assert.throws(()=>safeMomentUrl(url));assert.equal(safeMomentUrl('https://music.youtube.com/watch?v=abc'),'https://music.youtube.com/watch?v=abc');});
 test('moment validation trims inputs and normalizes tags',()=>{const c=normalizeMoment({title:' Song ',type:'Song',tags:'Romantic, romantic, Music',starred:true},'id');assert.equal(c.title,'Song');assert.deepEqual(c.tags,['romantic','music']);assert.throws(()=>normalizeMoment({title:'',type:'Song'},'id'));});
+
+test('albums influence film picks and removed or blocked music cannot',()=>{
+ const films=[{id:'a',title:'A',genres:['Drama'],moods:[],cast:[],kind:'movie'},{id:'b',title:'B',genres:['Action'],moods:[],cast:[],kind:'movie'}];
+ const album={type:'Album',title:'Soundtrack',creator:'Composer',starred:true,tags:[]};
+ const history={a:{director_cuts:[album]},b:{director_cuts:[{type:'Song',creator:'Composer',tags:[]}]}};
+ const pick=library=>recommend(films,filters,library).find(m=>m.id==='b');assert.ok(pick(history).score>pick({}).score);assert.match(pick(history).reasons[0],/Composer/);
+ for(const flag of ['removed','do_not_recommend','catalog_unavailable'])assert.equal(pick({...history,a:{director_cuts:[{...album,[flag]:true}]}}).score,pick({}).score);
+});
