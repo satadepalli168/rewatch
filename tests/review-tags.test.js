@@ -13,7 +13,7 @@ test('search matches complete tokens rather than prefixes',()=>{
 test('tag rendering escapes all content and encodes links',()=>{
  const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
  const html=taggedReview('<script>bad</script> @EmmaStone\n\n#Good',escape);
- assert.ok(!html.includes('<script>'));assert.match(html,/#review-search\?q=%40EmmaStone/);assert.ok(html.includes('\n\n'));assert.match(html,/q=%23Good/);
+ assert.ok(!html.includes('<script>'));assert.match(html,/\/review-search\?q=%40EmmaStone/);assert.ok(html.includes('\n\n'));assert.match(html,/q=%23Good/);
 });
 test('autocomplete targets only token at the caret',()=>{
  assert.deepEqual(activeReviewToken('Great @Em',9),{prefix:'@',query:'Em',start:6,end:9});

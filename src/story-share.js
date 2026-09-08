@@ -2,12 +2,13 @@ import {bindReviewTags} from './review-tags.js';
 import {imageUrl} from './catalog.js';
 
 export function storyLink(id,reviewId=null) {
- const url=new URL('https://rewatch-opal.vercel.app/');
+ const url=new URL('https://rewatch.world/');
  url.searchParams.set('utm_source','instagram');
  url.searchParams.set('utm_medium','story');
  url.searchParams.set('utm_campaign','review_share');
  url.searchParams.set('utm_content',id);
- url.hash=`film/${encodeURIComponent(id)}${reviewId?'?review='+encodeURIComponent(reviewId):''}`;
+ url.pathname=`/film/${encodeURIComponent(id)}`;
+ if(reviewId)url.searchParams.set('review',reviewId);
  return url.href;
 }
 

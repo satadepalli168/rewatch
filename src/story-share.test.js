@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import {wrapStoryText,storyLink} from './story-share.js';
 test('story link sends traffic to production without journal text or identity',()=>{
  const url=new URL(storyLink('movie-123-hi'));
- assert.equal(url.origin,'https://rewatch-opal.vercel.app');
+ assert.equal(url.origin,'https://rewatch.world');
  assert.equal(url.searchParams.get('utm_source'),'instagram');
  assert.equal(url.searchParams.get('utm_content'),'movie-123-hi');
- assert.equal(url.hash,'#film/movie-123-hi');
- assert.equal(new URL(storyLink('movie-123-hi','review-456')).hash,'#film/movie-123-hi?review=review-456');
+ assert.equal(url.pathname,'/film/movie-123-hi');
+ assert.equal(new URL(storyLink('movie-123-hi','review-456')).searchParams.get('review'),'review-456');
  assert.equal(url.searchParams.has('review'),false);
 });
 test('story excerpt preserves paragraphs and visibly truncates overflow',()=>{

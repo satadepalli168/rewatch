@@ -7,6 +7,6 @@ test('sign-in preserves the return route to a shared review or browse',()=>{for(
 
 test('sign-in return preserves local screens and rejects external destinations',async()=>{
  const {safeSignInReturn}=await import('../src/auth-route.js');
- for(const route of ['/#library','/#swipe','/profile/cinemate/watched?rating=4'])assert.equal(safeSignInReturn(route),route);
- for(const route of [null,'https://evil.example','//evil.example','/\\evil.example','/login','/#login','/'])assert.equal(safeSignInReturn(route),'/#home');
+ for(const route of ['/#library','/#swipe','/profile/cinemate/watched?rating=4'])assert.equal(safeSignInReturn(route),route.replace('/#','/'));
+ for(const route of [null,'https://evil.example','//evil.example','/\\evil.example','/login','/#login','/'])assert.equal(safeSignInReturn(route),'/home');
 });

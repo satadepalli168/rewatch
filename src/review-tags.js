@@ -4,7 +4,7 @@ export function reviewTokens(text){return [...String(text||'').matchAll(tokenPat
 export function matchesReviewToken(text,query){return reviewTokens(text).some(t=>t.value.toLocaleLowerCase()===query.toLocaleLowerCase());}
 export function taggedReview(text,escape){
  let html='',offset=0;
- for(const token of reviewTokens(text)){html+=escape(String(text).slice(offset,token.index));html+=`<a class="review-token" href="#review-search?q=${encodeURIComponent(token.value)}">${escape(token.value)}</a>`;offset=token.index+token.value.length;}
+ for(const token of reviewTokens(text)){html+=escape(String(text).slice(offset,token.index));html+=`<a class="review-token" href="/review-search?q=${encodeURIComponent(token.value)}">${escape(token.value)}</a>`;offset=token.index+token.value.length;}
  return html+escape(String(text||'').slice(offset));
 }
 export function peopleForReview(movie={},catalog=[]){
