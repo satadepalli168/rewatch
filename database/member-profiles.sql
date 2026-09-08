@@ -25,13 +25,13 @@ begin
  can_rate:=own_profile or p.share_ratings;can_review:=own_profile or p.share_reviews;can_collect:=own_profile or p.share_collection;
  select count(*) into total from public.library l join public.titles t on t.id=l.title_id and t.deleted_at is null
  where l.user_id=target_user and not coalesce(l.journal_removed,false)
- and ((can_rate and l.rating is not null) or (can_review and nullif(btrim(l.review),'') is not null) or (can_collect and (l.saved or l.status is not null or l.rating is not null or nullif(btrim(l.review),'') is not null or l.rewatch or l.rewatch_meter is not null or l.storyboard is not null or jsonb_array_length(coalesce(l.director_cuts,'[]'::jsonb))>0)));
+ and ((can_rate and l.rating > 0) or (can_review and nullif(btrim(l.review),'') is not null) or (can_collect and (l.saved or l.status is not null or l.rating > 0 or nullif(btrim(l.review),'') is not null or l.rewatch or l.rewatch_meter is not null or l.storyboard is not null or jsonb_array_length(coalesce(l.director_cuts,'[]'::jsonb))>0)));
  select coalesce(jsonb_agg(to_jsonb(v)),'[]'::jsonb) into rows from (
- select l.title_id,case when can_rate then l.rating else null end as rating,case when can_review then l.review else null end as review,
- can_collect and (coalesce(l.saved,false) or l.status is not null or l.rating is not null or nullif(btrim(l.review),'') is not null or coalesce(l.rewatch,false) or l.rewatch_meter is not null or l.storyboard is not null or jsonb_array_length(coalesce(l.director_cuts,'[]'::jsonb))>0) as in_collection
+ select l.title_id,case when can_rate and l.rating > 0 then l.rating else null end as rating,case when can_review then l.review else null end as review,
+ can_collect and (coalesce(l.saved,false) or l.status is not null or l.rating > 0 or nullif(btrim(l.review),'') is not null or coalesce(l.rewatch,false) or l.rewatch_meter is not null or l.storyboard is not null or jsonb_array_length(coalesce(l.director_cuts,'[]'::jsonb))>0) as in_collection
  from public.library l join public.titles t on t.id=l.title_id and t.deleted_at is null
  where l.user_id=target_user and not coalesce(l.journal_removed,false)
- and ((can_rate and l.rating is not null) or (can_review and nullif(btrim(l.review),'') is not null) or (can_collect and (l.saved or l.status is not null or l.rating is not null or nullif(btrim(l.review),'') is not null or l.rewatch or l.rewatch_meter is not null or l.storyboard is not null or jsonb_array_length(coalesce(l.director_cuts,'[]'::jsonb))>0)))
+ and ((can_rate and l.rating > 0) or (can_review and nullif(btrim(l.review),'') is not null) or (can_collect and (l.saved or l.status is not null or l.rating > 0 or nullif(btrim(l.review),'') is not null or l.rewatch or l.rewatch_meter is not null or l.storyboard is not null or jsonb_array_length(coalesce(l.director_cuts,'[]'::jsonb))>0)))
  order by t.title,l.title_id limit 30 offset page_number*30
  ) v;
  return jsonb_build_object('profile',to_jsonb(p),'own_profile',own_profile,'entries',rows,'total',total);

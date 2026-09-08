@@ -14,10 +14,10 @@ create table public.titles (
 create table public.library (
  user_id uuid not null references auth.users(id) on delete cascade,
  title_id text not null references public.titles(id) on delete cascade,
- status text check(status in ('watchlist','watching','watched','never')),
+ status text check(status in ('watchlist','watching','watched','never','unwatched')),
  rewatch boolean not null default false,
  interested boolean not null default false,
- rating numeric check(rating between 0.25 and 5 and mod(rating * 4, 1) = 0),
+ rating numeric check(rating between 0 and 5 and mod(rating * 4, 1) = 0),
  review text check(length(review)<=5000),
  primary key(user_id,title_id)
 );

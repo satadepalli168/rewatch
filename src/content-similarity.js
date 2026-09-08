@@ -35,7 +35,7 @@ const isFavorite = entry => entry && (entry.rewatch_meter >= 4 || (!entry.rewatc
 // Build once per recommendation request. Sparse vectors avoid Netclicks'
 // quadratic all-movies similarity matrix; the catalog index is reused.
 export function contentTaste(catalog, library) {
- const favorites = catalog.filter(movie => {const e=library[movie.id];return e?.status!=='never'&&!e?.feed_hidden&&(isFavorite(e)||((e?.interested||(!e?.journal_removed&&(e?.saved||['watched','watching','watchlist'].includes(e?.status))))&&!e.rewatch_meter&&(e.rating==null||e.rating>=4)));});
+ const favorites = catalog.filter(movie => {const e=library[movie.id];return e?.status!=='never'&&!e?.feed_hidden&&(isFavorite(e)||((e?.interested||(!e?.journal_removed&&(e?.saved||['watched','watching','watchlist'].includes(e?.status))))&&!e.rewatch_meter&&(e.rating==null||e.rating===0||e.rating>=4)));});
  if (!favorites.length) return () => null;
  const vectors = indexFor(catalog);
  return movie => {
