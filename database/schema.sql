@@ -2,7 +2,7 @@
 -- No changes belong in the VyKnotEsh database.
 begin;
 create table public.titles (
- id text primary key, tmdb_id integer, title text not null, year integer,
+ id text primary key, tmdb_id integer, title text not null, year integer, release_date date,
  kind text not null check(kind in ('movie','tv')), language text not null,
  runtime integer check(runtime > 0), genres text[] not null default '{}',
  moods text[] not null default '{}', director text not null default '',

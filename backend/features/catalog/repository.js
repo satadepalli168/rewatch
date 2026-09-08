@@ -1,5 +1,5 @@
 // Fetch bounded pages concurrently; avoid unused video payloads in the main feed.
-const columns='id,tmdb_id,title,year,kind,language,original_language,edition_type,edition_source,audio_languages,spoken_languages,runtime,genres,moods,director,cast,poster,backdrop,overview,source_url,providers,deleted_at';
+const columns='id,tmdb_id,title,release_date,year,kind,language,original_language,edition_type,edition_source,audio_languages,spoken_languages,runtime,genres,moods,director,cast,poster,backdrop,overview,source_url,providers,deleted_at';
 export async function loadTitleCatalog(db){
  const page=async offset=>{const result=await db.from('titles').select(columns,offset===0?{count:'exact'}:{}).is('deleted_at',null).order('id').range(offset,offset+999);if(result.error)throw result.error;return result;};
  const first=await page(0),rows=[...first.data];

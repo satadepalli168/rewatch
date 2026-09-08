@@ -9,7 +9,7 @@ export function monthWindows(fromYear,toDate){
  }
  return windows;
 }
-export function normalizeMovie(m){return {id:`movie-${m.id}`,tmdb_id:m.id,title:m.title||m.original_title,year:Number(m.release_date?.slice(0,4))||null,kind:'movie',language:'Telugu',runtime:m.runtime>0?m.runtime:null,genres:(m.genres||[]).map(g=>g.name),moods:[],director:(m.credits?.crew||[]).filter(c=>c.job==='Director').map(c=>c.name).join(', '),cast:(m.credits?.cast||[]).slice(0,16).map(c=>c.name),poster:m.poster_path,backdrop:m.backdrop_path,overview:m.overview||'',source_url:`https://www.themoviedb.org/movie/${m.id}`,providers:m['watch/providers']?.results||{},videos:(m.videos?.results||[]).filter(v=>v.site==='YouTube').map(v=>({title:v.name,key:v.key,type:v.type})),imported_at:new Date().toISOString()};}
+export function normalizeMovie(m){return {id:`movie-${m.id}`,tmdb_id:m.id,title:m.title||m.original_title,release_date:m.release_date||null,year:Number(m.release_date?.slice(0,4))||null,kind:'movie',language:'Telugu',runtime:m.runtime>0?m.runtime:null,genres:(m.genres||[]).map(g=>g.name),moods:[],director:(m.credits?.crew||[]).filter(c=>c.job==='Director').map(c=>c.name).join(', '),cast:(m.credits?.cast||[]).slice(0,16).map(c=>c.name),poster:m.poster_path,backdrop:m.backdrop_path,overview:m.overview||'',source_url:`https://www.themoviedb.org/movie/${m.id}`,providers:m['watch/providers']?.results||{},videos:(m.videos?.results||[]).filter(v=>v.site==='YouTube').map(v=>({title:v.name,key:v.key,type:v.type})),imported_at:new Date().toISOString()};}
 export async function discoverWindow(request,start,end){
  const result=[];let pages=1;
  for(let page=1;page<=pages;page++){
