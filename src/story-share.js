@@ -1,12 +1,13 @@
+import {rewatchLevels} from './taste.js';
 import {imageUrl} from './catalog.js';
 
-export function storyLink(id) {
+export function storyLink(id,reviewId=null) {
  const url=new URL('https://rewatch-opal.vercel.app/');
  url.searchParams.set('utm_source','instagram');
  url.searchParams.set('utm_medium','story');
  url.searchParams.set('utm_campaign','review_share');
  url.searchParams.set('utm_content',id);
- url.hash='home';
+ url.hash=`film/${encodeURIComponent(id)}${reviewId?'?review='+encodeURIComponent(reviewId):''}`;
  return url.href;
 }
 
@@ -48,33 +49,36 @@ export function drawStory({movie,entry,excerpt,theme,poster,logo}){
  rounded(112,420,322,483,20,dark?'#30333b':'#e8e0d6');
  if(poster){c.save();c.beginPath();c.roundRect(112,420,322,483,20);c.clip();const scale=Math.max(322/poster.width,483/poster.height),w=poster.width*scale,h=poster.height*scale;c.drawImage(poster,112+(322-w)/2,420+(483-h)/2,w,h);c.restore();}
  else {c.fillStyle=muted;c.font='24px sans-serif';c.fillText('POSTER UNAVAILABLE',134,665);}
- c.fillStyle=accent;c.font='bold 23px sans-serif';c.fillText('FROM MY WATCH JOURNAL',478,445);
+ c.fillStyle=accent;c.font='bold 23px sans-serif';c.fillText('WOULD YOU REWATCH IT?',478,445);
  c.fillStyle=ink;c.font='bold 48px sans-serif';wrapStoryText(movie.title,t=>c.measureText(t).width,460,5).lines.forEach((l,i)=>c.fillText(l,478,513+i*59));
  c.fillStyle=muted;c.font='25px sans-serif';wrapStoryText(`${movie.year||''} · ${movie.language||''}${movie.edition_type==='dubbed'?' · Dubbed':''}`,t=>c.measureText(t).width,458,2).lines.forEach((l,i)=>c.fillText(l,478,828+i*34));
- c.fillStyle=accent;c.font='42px sans-serif';const rating=Math.max(0,Math.min(5,Number(entry.rating)||0));c.fillText(rating?'★'.repeat(rating)+'☆'.repeat(5-rating):'Not rated yet',112,978);
- c.font='25px sans-serif';c.fillStyle=muted;c.fillText({watched:'Watched',watching:'Watching',watchlist:'Want to watch'}[entry.status]||'In my journal',650,974);
+ c.fillStyle=accent;c.font='bold 34px sans-serif';const meter=Number(entry.rewatch_meter)||0;c.fillText(meter?rewatchLevels[meter-1]:'Would you rewatch it?',112,970);
+ for(let i=0;i<5;i++)rounded(112+i*172,1000,156,10,5,i<meter?accent:(dark?'#393a40':'#e3d9cf'));
+ if(entry.rating){c.fillStyle=muted;c.font='25px sans-serif';c.fillText(`${entry.rating}/5 stars`,478,900);}
  c.fillStyle=ink;c.font='40px sans-serif';const review=wrapStoryText(excerpt.trim()||'A story for my next movie night.',t=>c.measureText(t).width,856,11);review.lines.forEach((l,i)=>c.fillText(l,112,1070+i*47));
- c.fillStyle=accent;c.fillRect(112,1624,72,4);c.font='bold 28px sans-serif';c.fillText('Find your next favorite on Rewatch',112,1682);
+ c.fillStyle=accent;c.fillRect(112,1624,72,4);c.font='bold 28px sans-serif';c.fillText('Read the review. Find your next rewatch.',112,1682);
  c.fillStyle=muted;c.font='24px sans-serif';c.textAlign='center';c.fillText('rewatch-opal.vercel.app',540,1786);c.textAlign='left';
  return {canvas,truncated:review.truncated};
 }
 
-export async function openStoryShare({movie,entry,theme='dark'}){
+export async function openStoryShare({movie,entry,theme='dark',publish,getPublication,unpublish}){
  const dialog=document.createElement('dialog');dialog.className='story-share-dialog';dialog.setAttribute('aria-labelledby','story-share-heading');
- dialog.innerHTML=`<button class="close" aria-label="Close story sharing">×</button><div class="eyebrow">YOUR CINEMA, SHARED</div><h2 id="story-share-heading">Make it a story.</h2><div class="story-share-layout"><div class="story-preview"><img alt="Your Rewatch story image preview" hidden><p role="status">Preparing your poster…</p></div><div class="story-share-options"><fieldset><legend>Story theme</legend><div class="story-theme"><button type="button" data-theme="light">Light</button><button type="button" data-theme="dark">Dark</button></div></fieldset><label for="story-excerpt">Review excerpt</label><textarea id="story-excerpt" rows="7" maxlength="600" placeholder="Your thoughts on this film…"></textarea><p class="small muted">Edit what appears on this image. Your journal review stays unchanged. Long reviews use an excerpt.</p><p class="story-export-status small" role="status"></p><button class="primary" data-share disabled>Share image…</button><button data-download disabled>Download story image</button><label for="story-link">Link back to Rewatch</label><input id="story-link" readonly><button data-copy>Copy story link</button><p class="small muted">Add this image to your Instagram Story, then add a <strong>Link sticker</strong> and paste this link. The logo in the image is not clickable. On phones, Instagram may appear in your share menu; otherwise use the download.</p></div></div>`;
+ dialog.innerHTML=`<button class="close" aria-label="Close story sharing">×</button><div class="eyebrow">YOUR CINEMA, SHARED</div><h2 id="story-share-heading">Make it a story.</h2><div class="story-share-layout"><div class="story-preview"><img alt="Your Rewatch story image preview" hidden><p role="status">Preparing your poster…</p></div><div class="story-share-options"><fieldset><legend>Story theme</legend><div class="story-theme"><button type="button" data-theme="light">Light</button><button type="button" data-theme="dark">Dark</button></div></fieldset><fieldset class="share-rewatch"><legend>Do you want to rewatch it?</legend><div class="share-rewatch-options">${rewatchLevels.map((label,i)=>`<button type="button" data-meter="${i+1}" aria-label="${label}">${i+1}. ${label}</button>`).join('')}</div></fieldset><label for="story-excerpt">Your public rewatch review</label><textarea id="story-excerpt" rows="7" maxlength="5000" placeholder="Your thoughts on this film…"></textarea><p class="small muted">Only this review and verdict will be published when you press Publish. Your journal, memories, and Storyboard notes stay unchanged. The image uses an excerpt if needed.</p><p class="story-export-status small" role="status"></p><button class="primary" data-share disabled>Share image…</button><button data-download disabled>Download story image</button><button data-publish class="primary">Publish review &amp; create link</button><button data-unpublish hidden>Unpublish review</button><label for="story-link">Public title / review link</label><input id="story-link" readonly><button data-copy>Copy story link</button><p class="small muted">Add this image to your Instagram Story, then add a <strong>Link sticker</strong> and paste this link. The logo in the image is not clickable. On phones, Instagram may appear in your share menu; otherwise use the download.</p></div></div>`;
  document.body.append(dialog);dialog.showModal();
+ let edited=false,publishedId=null,meter=Number(entry.rewatch_meter)||0;
  let currentTheme=theme==='light'?'light':'dark',version=0,file=null,objectUrl=null,closed=false;
  const preview=dialog.querySelector('.story-preview img'),loading=dialog.querySelector('.story-preview p'),status=dialog.querySelector('.story-export-status'),area=dialog.querySelector('textarea'),share=dialog.querySelector('[data-share]'),download=dialog.querySelector('[data-download]'),link=dialog.querySelector('#story-link');
- area.value=String(entry.review||'').slice(0,600);link.value=storyLink(movie.id);
+ area.value=String(entry.review||'').slice(0,5000);link.value=storyLink(movie.id);
  const cleanup=()=>{closed=true;version++;if(objectUrl)URL.revokeObjectURL(objectUrl);dialog.remove();};
  dialog.addEventListener('close',cleanup,{once:true});dialog.querySelector('.close').onclick=()=>dialog.close();dialog.onclick=e=>{if(e.target===dialog)dialog.close();};
  const images=Promise.all([loadImage(imageUrl(movie.poster)),loadImage('/favicon.svg')]);
  const update=async()=>{
-  const request=++version;file=null;share.disabled=download.disabled=true;
+  const request=++version;file=null;
+  dialog.querySelectorAll('[data-meter]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.meter)===meter)));share.disabled=download.disabled=true;
   dialog.querySelectorAll('[data-theme]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.theme===currentTheme)));
   try{
    const [poster,logo]=await images;if(closed||request!==version)return;
-   const {canvas,truncated}=drawStory({movie,entry,excerpt:area.value,theme:currentTheme,poster,logo});
+   const {canvas,truncated}=drawStory({movie,entry:{...entry,rewatch_meter:meter},excerpt:area.value,theme:currentTheme,poster,logo});
    const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Could not create image.')),'image/png'));
    if(closed||request!==version)return;
    file=new File([blob],`rewatch-${String(movie.title).replace(/[^a-z0-9]+/gi,'-').slice(0,70)}-${currentTheme}.png`,{type:'image/png'});
@@ -82,7 +86,8 @@ export async function openStoryShare({movie,entry,theme='dark'}){
    status.textContent=`1080 × 1920 PNG${!poster?' · Poster unavailable; using a placeholder.':''}${truncated?' · Excerpt shortened to fit.':''}`;
   }catch{status.textContent='Image could not be prepared. Try another poster or reopen sharing.';loading.hidden=true;}
  };
- dialog.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{currentTheme=b.dataset.theme;update();});area.oninput=update;
+ dialog.querySelectorAll('[data-meter]').forEach(b=>b.onclick=()=>{edited=true;meter=Number(b.dataset.meter);update();});
+ dialog.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{currentTheme=b.dataset.theme;update();});area.oninput=()=>{edited=true;update();};
  download.onclick=()=>{if(!file||!objectUrl)return;const a=document.createElement('a');a.href=objectUrl;a.download=file.name;a.click();status.textContent='Image downloaded. Add it to your Instagram Story and use the Link sticker.';};
  share.onclick=async()=>{
   if(!file)return;
@@ -90,5 +95,10 @@ export async function openStoryShare({movie,entry,theme='dark'}){
   share.disabled=true;try{await navigator.share({files:[file]});status.textContent='Image handed to your share menu. Add the copied link with Instagram’s Link sticker.';}catch(e){if(e.name!=='AbortError')status.textContent='Sharing could not open. Download the image instead.';}finally{if(!closed)share.disabled=false;}
  };
  dialog.querySelector('[data-copy]').onclick=async()=>{try{await navigator.clipboard.writeText(link.value);status.textContent='Link copied. Paste it into Instagram’s Link sticker.';}catch{link.focus();link.select();status.textContent='Select and copy the link above, then paste it into Instagram’s Link sticker.';}};
+ const publishButton=dialog.querySelector('[data-publish]'),unpublishButton=dialog.querySelector('[data-unpublish]');
+ publishButton.disabled=!publish;
+ publishButton.onclick=async()=>{publishButton.disabled=true;unpublishButton.disabled=true;try{const r=await publish({review:area.value,meter,rating:entry.rating});if(closed)return;publishedId=r.id;link.value=storyLink(movie.id,publishedId);unpublishButton.hidden=false;publishButton.textContent='Update published review';status.textContent='Review published. Copy the link for your Instagram Link sticker.';}catch(e){status.textContent=e.message;}finally{publishButton.disabled=false;unpublishButton.disabled=false;}};
+ unpublishButton.onclick=async()=>{if(!publishedId||!unpublish)return;unpublishButton.disabled=publishButton.disabled=true;try{await unpublish(publishedId);publishedId=null;link.value=storyLink(movie.id);unpublishButton.hidden=true;publishButton.textContent='Publish review & create link';status.textContent='Review unpublished. Your journal and downloaded images are unchanged.';}catch(e){status.textContent=e.message;}finally{unpublishButton.disabled=publishButton.disabled=false;}};
+ if(getPublication)getPublication().then(r=>{if(closed||!r)return;publishedId=r.id;link.value=storyLink(movie.id,r.id);unpublishButton.hidden=false;publishButton.textContent='Update published review';if(!edited){if(!area.value)area.value=r.review||'';if(!meter)meter=Number(r.rewatch_meter)||0;update();}}).catch(()=>{if(!closed)status.textContent='Could not check for an existing public review. Reopen sharing to try again.';});
  update();
 }
