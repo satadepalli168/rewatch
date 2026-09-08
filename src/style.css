@@ -147,3 +147,5 @@ button[aria-pressed=true]:not([data-theme]):not([data-meter]),.quick-collection-
 }
 
 .swipe-type-tabs{margin:8px 0;display:flex;gap:8px}.swipe-type-tabs button{flex:1;min-height:36px}
+
+.collection-sort{display:flex;align-items:center;gap:12px;justify-content:flex-end;margin:16px 0;color:var(--muted);font-size:13px}.collection-sort select{max-width:230px;width:auto}
