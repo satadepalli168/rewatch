@@ -48,3 +48,11 @@ test('recommendation ranking uses similarity without changing a cold-start feed'
  assert.ok(warm.findIndex(m=>m.id==='director')<warm.findIndex(m=>m.id==='genre'));
  assert.match(warm.find(m=>m.id==='actor').reasons[0],/Shares cast/);
 });
+
+test('Interested shapes recommendations before any rating, but a low rating overrides it',()=>{
+ const movies=[{id:'a',title:'Interested film',kind:'movie',genres:['Action'],cast:['Actor A'],director:'Director A'},{id:'b',title:'Related film',kind:'movie',genres:['Action'],cast:['Actor A'],director:'Director A'}];
+ const match=contentTaste(movies,{a:{interested:true}})(movies[1]);
+ assert.ok(match.score>0);assert.match(match.reason,/interested in/);
+ assert.equal(contentTaste(movies,{a:{interested:true,rating:1}})(movies[1]),null);
+ assert.equal(contentTaste(movies,{a:{interested:true,status:'never'}})(movies[1]),null);
+});

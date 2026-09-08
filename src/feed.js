@@ -1,6 +1,7 @@
 export const swipeLanguages=['Telugu','Hindi','English','Tamil','Malayalam','Kannada'];
 export const DAY=24*60*60*1000;
-export function swipeCatalog(catalog){return catalog.filter(m=>m.kind==='movie'&&m.year>=2000&&swipeLanguages.includes(m.language));}
+const swipeCatalogs=new WeakMap();
+export function swipeCatalog(catalog){if(!swipeCatalogs.has(catalog))swipeCatalogs.set(catalog,catalog.filter(m=>m.kind==='movie'&&m.year>=2000&&swipeLanguages.includes(m.language)));return swipeCatalogs.get(catalog);}
 export function feedEligible(entry={},now=Date.now()){
  return entry.status!=='never'&&!entry.feed_hidden&&(!entry.recommend_after||Date.parse(entry.recommend_after)<=now);
 }

@@ -3,6 +3,7 @@ import {availableOn} from './streaming.js';
 import {feedEligible} from './feed.js';
 import {contentTaste} from './content-similarity.js';
 export function recommend(catalog, filters, library={}, events=[], excluded=[], now=Date.now()) {
+ const helpful=new Map(),skipped=new Map();for(const e of events){const counts=e.type==='recommendation_helpful'?helpful:e.type==='recommendation_skip'?skipped:null;if(counts)counts.set(e.title_id,(counts.get(e.title_id)||0)+1);}
  const hidden=hiddenTitleKeys(catalog,library);
  const tasteMatch=contentTaste(catalog,library);
  const favoriteFilms=catalog.map(movie=>({movie,moments:(library[movie.id]?.director_cuts||[]).filter(c=>c.starred)})).filter(f=>f.moments.length);
@@ -30,8 +31,8 @@ export function recommend(catalog, filters, library={}, events=[], excluded=[], 
   if(filters.company==='Friends'&&m.genres.some(g=>['Comedy','Action'].includes(g))){score+=2;reasons.push('A lively choice to share with friends');}
   if(filters.environment==='Cozy indoors'&&m.moods?.includes('Relaxed'))score++;
   if(filters.holiday==='Holiday'&&m.genres.includes('Family'))score++;
-  score+=events.filter(e=>e.title_id===m.id&&e.type==='recommendation_helpful').length;
-  score-=events.filter(e=>e.title_id===m.id&&e.type==='recommendation_skip').length*3;
+  score+=(helpful.get(m.id)||0);
+  score-=(skipped.get(m.id)||0)*3;
   if(library[m.id]?.saved){score+=4;reasons.unshift('From your journal');}
   return {...m,score,reasons:reasons.length?reasons:['A discovery from your selected filters']};
  }).sort((a,b)=>b.score-a.score);
