@@ -11,3 +11,9 @@ test('all quarter ratings survive journal and publication validation',()=>{
 test('slider preserves fractional value and has accessible quarter-point bounds',()=>{
  const html=ratingSlider(3.75);assert.match(html,/min="0.25" max="5" step="0.25"/);assert.match(html,/3.75 \/ 5/);assert.match(html,/name="rating" value="3.75"/);assert.match(ratingSlider(null),/Not rated/);
 });
+
+test('rating descriptions cover quarter-point scores without losing precision',async()=>{
+ const {ratingLabel}=await import('../src/rating.js');
+ for(const [score,label] of [[0.25,'Bad'],[1,'Bad'],[1.25,'Fair'],[2.5,'Good'],[3.75,'Great'],[4.25,'Excellent'],[5,'Excellent'],[null,'Not rated']])assert.equal(ratingLabel(score),label);
+ assert.match(ratingSlider(3.75),/3.75 out of 5, Great/);
+});
