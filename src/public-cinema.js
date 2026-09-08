@@ -36,7 +36,7 @@ export function mountPublicCinema(root,{db,catalog,user,allowed,library,save,log
  const body=root.querySelector('#public-body');
  const current=n=>root.contains(body)&&root.isConnected&&n===version;
  const localReviews=()=>JSON.parse(localStorage.getItem('rewatch-demo-public-reviews')||'[]');
- const bindImages=()=>body.querySelectorAll('img').forEach(img=>img.onerror=()=>{img.hidden=true;img.parentElement.classList.add('image-unavailable');});
+ const bindImages=()=>{}; // Global capture handler covers asynchronous posters too.
  async function browse(){
   body.innerHTML=`<section class="public-intro"><div class="eyebrow">SOME STORIES DESERVE ANOTHER WATCH</div><h1>Find your next<br><em>great story.</em></h1><p>Find a movie or show, explore its details, and open Your Take to rate it or save it to your collection.</p></section><form id="public-search-form" class="public-search"><label>Find a movie, show or profile<input type="search" name="title" placeholder="Search for a film, show or member…" aria-label="Search movies, shows and profiles"></label><label>Language<select name="language"><option value="">All languages</option>${['Telugu','Hindi','English','Tamil','Malayalam','Kannada','Korean'].map(l=>`<option>${l}</option>`).join('')}</select></label><button class="primary" type="submit">Search →</button></form><div id="public-results" aria-live="polite"></div>`;
   const form=body.querySelector('form'),results=body.querySelector('#public-results');
