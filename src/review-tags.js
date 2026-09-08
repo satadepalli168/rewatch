@@ -21,8 +21,8 @@ export function peopleForReview(movie={},catalog=[]){
 export function activeReviewToken(text,caret){const before=text.slice(0,caret);const match=before.match(/(?:^|[\s(])([@#])([\p{L}\p{M}\p{N}_]*)$/u);return match?{prefix:match[1],query:match[2],start:caret-match[2].length-1,end:caret}:null;}
 export function bindReviewTags(area,{movie,catalog=[],reviews=[]}){
  if(!area)return;
- const people=peopleForReview(movie,catalog);
- const tags=[...new Set(reviews.flatMap(review=>reviewTokens(review).filter(t=>t.value[0]==='#').map(t=>t.value.slice(1))))];
+ let people=null;
+ let tags=null;
  const box=document.createElement('div');box.className='review-suggestions';box.hidden=true;box.id=`review-suggestions-${crypto.randomUUID()}`;box.setAttribute('role','listbox');box.setAttribute('aria-label','Mention and hashtag suggestions');area.after(box);
  const help=document.createElement('p');help.className='small muted review-tag-help';help.textContent='Type @ to mention cast or crew. Can’t find a name? Use #Name or #YourTag. Tags are searchable in Rewatch; they do not notify anyone.';box.after(help);
  area.setAttribute('aria-controls',box.id);area.setAttribute('aria-autocomplete','list');
@@ -32,9 +32,10 @@ export function bindReviewTags(area,{movie,catalog=[],reviews=[]}){
  const draw=()=>{box.replaceChildren();choices.forEach((choice,i)=>{const b=document.createElement('button');b.type='button';b.id=`${box.id}-${i}`;b.setAttribute('role','option');b.setAttribute('aria-selected',String(i===selected));b.textContent=choice.label;b.onmousedown=e=>e.preventDefault();b.onclick=()=>insert(choice.value);box.append(b);});box.hidden=!choices.length;if(choices.length)area.setAttribute('aria-activedescendant',`${box.id}-${selected}`);};
  const update=()=>{current=activeReviewToken(area.value,area.selectionStart);if(!current){close();return;}selected=0;const q=current.query.toLocaleLowerCase();
   if(current.prefix==='@'){
+   people??=peopleForReview(movie,catalog);
    choices=people.filter(p=>p.handle.toLocaleLowerCase().includes(q)||p.name.toLocaleLowerCase().includes(q)).slice(0,7).map(p=>({label:`${p.name} · ${p.role}${p.local?' · This film':''}`,value:'@'+p.handle}));
    if(!choices.length)choices=[{label:`No matching cast or crew — use #${current.query||'YourTag'}`,value:'#'+(current.query||'YourTag')}];
-  }else{choices=tags.filter(t=>t.toLocaleLowerCase().startsWith(q)).slice(0,6).map(t=>({label:'#'+t,value:'#'+t}));if(current.query&&!choices.some(c=>c.value.toLocaleLowerCase()==='#'+q))choices.unshift({label:`Use #${current.query}`,value:'#'+current.query});}
+  }else{choices=(tags??=[...new Set(reviews.flatMap(review=>reviewTokens(review).filter(t=>t.value[0]==='#').map(t=>t.value.slice(1))))]).filter(t=>t.toLocaleLowerCase().startsWith(q)).slice(0,6).map(t=>({label:'#'+t,value:'#'+t}));if(current.query&&!choices.some(c=>c.value.toLocaleLowerCase()==='#'+q))choices.unshift({label:`Use #${current.query}`,value:'#'+current.query});}
   draw();
  };
  area.addEventListener('input',update);area.addEventListener('click',update);

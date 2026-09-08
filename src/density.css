@@ -59,3 +59,35 @@ body{font-size:var(--font-body);line-height:1.5}
 .rating-save-status:empty{display:none}
 .rating-slider{margin:16px 0}
 .quick-review h3{font-size:16px}
+/* Collapsing hides labels without moving the toggle or navigation rows. */
+@media(min-width:641px){
+ .sidebar,[data-sidebar-collapsed=true] .sidebar{padding:20px 12px 18px;align-items:stretch;overflow-x:hidden}
+ .sidebar{width:224px}.workspace{margin-left:224px}
+ [data-sidebar-collapsed=true] .sidebar{width:68px}
+ [data-sidebar-collapsed=true] .workspace{margin-left:68px}
+ .sidebar .menu-toggle,[data-sidebar-collapsed=true] .sidebar .menu-toggle{width:44px;height:44px;min-height:44px;padding:10px;flex-shrink:0;justify-content:center}
+ .sidebar .brand,[data-sidebar-collapsed=true] .sidebar .brand{height:40px;min-height:40px;width:198px;white-space:nowrap;font-size:28px;gap:9px}
+ .sidebar .brand-caption,.sidebar .nav-group-label,.sidebar .cinema-note,.sidebar .mode{width:198px;flex-shrink:0}
+ [data-sidebar-collapsed=true] .sidebar .brand-caption,[data-sidebar-collapsed=true] .sidebar .nav-group-label,[data-sidebar-collapsed=true] .sidebar .cinema-note,[data-sidebar-collapsed=true] .sidebar .mode{display:block;visibility:hidden}
+ .sidebar:has(.role-switch) .brand-caption,[data-sidebar-collapsed=true] .sidebar:has(.role-switch) .brand-caption{display:none}
+ .sidebar .nav-group-label{margin:24px 0 12px;padding-left:12px}
+ .sidebar nav,[data-sidebar-collapsed=true] .sidebar nav{margin-top:0;width:198px}
+ .sidebar .nav-item,[data-sidebar-collapsed=true] .sidebar .nav-item{height:40px;min-height:40px;width:198px;padding:10px 12px;justify-content:flex-start;font-size:13px;white-space:nowrap}
+ .sidebar button svg,[data-sidebar-collapsed=true] .sidebar button svg{width:19px;height:19px;margin:0}
+ [data-sidebar-collapsed=true] .sidebar button span{display:inline;visibility:hidden}
+ .sidebar .role-switch,[data-sidebar-collapsed=true] .sidebar .role-switch{display:grid;width:198px;gap:4px;margin-top:16px}
+ .sidebar .role-switch button,[data-sidebar-collapsed=true] .sidebar .role-switch button{height:36px;width:198px;justify-content:flex-start;padding:8px 12px;font-size:12px}
+ .sidebar-bottom,[data-sidebar-collapsed=true] .sidebar-bottom{width:198px;padding-top:24px}
+}
+.admin-page{max-width:1100px}.admin-page h1{margin-bottom:20px}
+.admin-page .admin-catalog{margin-top:0}
+.admin-page .creator-admin>h2,.admin-page .testing-access>h2{font-size:18px}
+.admin-page .creator-admin form{display:grid;grid-template-columns:minmax(180px,2fr) minmax(150px,1fr) auto;gap:12px;align-items:end;margin:20px 0}
+.admin-page label{font-size:13px;font-weight:500}
+.admin-page .creator-admin label{display:grid;gap:6px}
+.admin-page input,.admin-page select,.admin-page textarea{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);min-height:40px}
+.admin-page .creator-admin form button{min-height:42px}
+.admin-settings-panel{padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:12px;max-width:720px}
+.admin-mobile-pages{display:none}.access-request-status{display:grid;gap:12px;margin:16px 0}
+@media(max-width:640px){.admin-mobile-pages{display:flex;gap:8px;overflow:auto;margin:0 0 20px;padding-bottom:8px}.admin-mobile-pages a{padding:10px 12px;white-space:nowrap;border:1px solid var(--line);border-radius:8px;font-size:13px}.admin-mobile-pages a[aria-current=page]{color:var(--accent);background:var(--tint)}.admin-page .creator-admin form{grid-template-columns:minmax(0,1fr)}.admin-settings-panel{padding:16px}}
+@media(min-width:641px){[data-sidebar-collapsed=true] .sidebar .brand{font-size:0}}

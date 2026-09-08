@@ -1,0 +1,10 @@
+export function mountAccessRequests(root,{db,esc,toast,onReviewed=()=>{}}){
+ let requests=[];
+ root.innerHTML='<section class="access-requests"><div class="section-heading"><h3>Google access requests</h3><button type="button" data-refresh-requests>Refresh requests</button></div><p class="muted small">Approve each Google account before they can enter Rewatch.</p><div data-request-list role="status">Loading requests…</div></section>';
+ const list=root.querySelector('[data-request-list]');
+ function paint(){list.innerHTML=requests.length?`<div class="subscriber-table-wrap"><table class="subscriber-table"><caption>Access approval queue</caption><thead><tr><th>User</th><th>Requested</th><th>Status</th><th>Actions</th></tr></thead><tbody>${requests.map(r=>`<tr><td data-label="User"><strong>${esc(r.name)}</strong><small>${esc(r.email)}</small></td><td data-label="Requested">${esc(new Date(r.requested_at).toLocaleDateString())}</td><td data-label="Status">${esc(r.status)}</td><td data-label="Actions">${r.status==='pending'?`<button type="button" data-request="${esc(r.user_id)}" data-approve="true">Approve</button> <button type="button" data-request="${esc(r.user_id)}" data-approve="false">Decline</button>`:'Reviewed'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">No access requests yet.</p>';
+ list.querySelectorAll('[data-request]').forEach(b=>b.onclick=async()=>{const row=b.closest('tr');row.querySelectorAll('button').forEach(x=>x.disabled=true);try{const {error}=await db.rpc('review_access_request',{target_user:b.dataset.request,approve:b.dataset.approve==='true'});if(error)throw error;toast(b.dataset.approve==='true'?'Access approved.':'Request declined.');await load();onReviewed();}catch(e){toast(e.message);row.querySelectorAll('button').forEach(x=>x.disabled=false);}});
+ }
+ async function load(){try{const {data,error}=await db.rpc('list_access_requests');if(error)throw error;requests=data||[];paint();}catch{list.textContent='Could not load requests. Use Refresh requests to try again.';}}
+ root.querySelector('[data-refresh-requests]').onclick=load;load();
+}
