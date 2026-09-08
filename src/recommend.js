@@ -1,10 +1,12 @@
+import {hiddenTitleKeys,titleKey} from './recommendation-feedback.js';
 import {availableOn} from './streaming.js';
 import {feedEligible} from './feed.js';
 import {contentTaste} from './content-similarity.js';
 export function recommend(catalog, filters, library={}, events=[], excluded=[], now=Date.now()) {
+ const hidden=hiddenTitleKeys(catalog,library);
  const tasteMatch=contentTaste(catalog,library);
  const favoriteFilms=catalog.map(movie=>({movie,moments:(library[movie.id]?.director_cuts||[]).filter(c=>c.starred)})).filter(f=>f.moments.length);
- return catalog.filter(m=>availableOn(m,filters.service,filters.region)&&!excluded.includes(m.id)&&feedEligible(library[m.id],now)&&library[m.id]?.rewatch_meter!==1).filter(m=>(filters.genre==='Any genre'||m.genres.includes(filters.genre))&&(filters.language==='Any language'||m.language===filters.language)&&(filters.kind==='all'||m.kind===filters.kind)&&(!filters.time||m.runtime!=null&&m.runtime<=Number(filters.time))).map(m=>{
+ return catalog.filter(m=>!hidden.has(titleKey(m))&&availableOn(m,filters.service,filters.region)&&!excluded.includes(m.id)&&feedEligible(library[m.id],now)&&library[m.id]?.rewatch_meter!==1).filter(m=>(filters.genre==='Any genre'||m.genres.includes(filters.genre))&&(filters.language==='Any language'||m.language===filters.language)&&(filters.kind==='all'||m.kind===filters.kind)&&(!filters.time||m.runtime!=null&&m.runtime<=Number(filters.time))).map(m=>{
   const reasons=[];let score=0;
   if(m.moods?.includes(filters.mood)){score+=5;reasons.push(`Fits your ${filters.mood.toLowerCase()} mood`);}
   const match=tasteMatch(m);

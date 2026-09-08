@@ -1,3 +1,4 @@
+import {hiddenTitleKeys,titleKey} from './recommendation-feedback.js';
 import {imageUrl} from './catalog.js';
 import {mountMusicDiscovery} from './music-discovery.js';
 import {feedEligible} from './feed.js';
@@ -15,9 +16,10 @@ export function collectionPicks(catalog,library,{type='films',search='',language
  const source=items.find(m=>m.id===seed);
  const eligible=items.filter(m=>m.id!==seed&&!m.do_not_recommend&&!excluded.includes(m.id)&&(!language||m.language===language)&&[m.title,m.creator,m.filmTitle,...(m.cast||[])].filter(Boolean).join(' ').toLowerCase().includes(search.toLowerCase()));
  if(type==='films'){
+  const hidden=hiddenTitleKeys(catalog,library);
   const taste=source?{[source.id]:{rating:5}}:library;
   const ranked=recommend(catalog,{genre:'Any genre',language:language||'Any language',kind:'all',mood:mood||'Relaxed',company:'Alone'},taste,[],excluded);
-  return ranked.filter(m=>eligible.some(e=>e.id===m.id)&&feedEligible(library[m.id])&&library[m.id]?.rewatch_meter!==1).map(m=>({...m,reasons:source?m.reasons.map(r=>r.replace('a story you loved','your selected film').replace('because you loved','because you chose')):m.reasons}));
+  return ranked.filter(m=>!hidden.has(titleKey(m))&&eligible.some(e=>e.id===m.id)&&feedEligible(library[m.id])&&library[m.id]?.rewatch_meter!==1).map(m=>({...m,reasons:source?m.reasons.map(r=>r.replace('a story you loved','your selected film').replace('because you loved','because you chose')):m.reasons}));
  }
  const norm=s=>String(s||'').trim().toLowerCase();
  return eligible.map(m=>{
@@ -30,7 +32,7 @@ export function collectionPicks(catalog,library,{type='films',search='',language
  }).sort((a,b)=>b.score-a.score);
 }
 
-export function mountCollectionRecommendations(root,{catalog,library,save,esc,photo,detail,toast}) {
+export function mountCollectionRecommendations(root,{catalog,library,save,esc,photo,detail,toast,rejectPick}) {
  let type='films',search='',language='',mood='',seed='',seen=[],picked=null;
  const types=[['films','Films & shows'],['songs','Songs'],['albums','Albums']];
  const art=m=>type==='films'?photo(m):m.poster?`<img src="${esc(imageUrl(m.poster))}" alt="${esc(m.title)} artwork" loading="lazy">`:`<div class="music-art"><span>${type==='songs'?'♪':'◎'}</span><small>${esc(m.creator||m.filmTitle)}</small></div>`;
@@ -61,8 +63,9 @@ export function mountCollectionRecommendations(root,{catalog,library,save,esc,ph
   if(!picked){result.innerHTML='<div class="empty"><h2>No more matching picks.</h2><p>Try another mood, clear your selection, or add more to your collection.</p><button data-restart>Start again</button></div>';result.querySelector('button').onclick=()=>{seen=[];result.innerHTML='';};return;}
   seen.push(picked.id);
   let url='';try{url=safeMomentUrl(picked.url);}catch{}
-  result.innerHTML=`<article class="collection-feature"><div class="collection-feature-art">${art(picked)}</div><div><div class="eyebrow">YOUR NEXT ${type==='films'?'WATCH':'LISTEN'}</div><h2>${esc(picked.title)}</h2><p class="muted">${esc(picked.creator||picked.language||'')}</p><p>${esc(picked.reasons.slice(0,2).join(' · '))}</p><div class="collection-result-actions">${type==='films'?'<button class="primary" data-open>Open movie / show</button>':url?`<a class="primary" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Open saved listening link ↗</a>`:'<span class="muted small">Add a listening link in Director’s Cut.</span>'}<button data-another>Recommend another</button></div></div></article>`;
+  result.innerHTML=`<article class="collection-feature"><div class="collection-feature-art">${art(picked)}</div><div><div class="eyebrow">YOUR NEXT ${type==='films'?'WATCH':'LISTEN'}</div><h2>${esc(picked.title)}</h2><p class="muted">${esc(picked.creator||picked.language||'')}</p><p>${esc(picked.reasons.slice(0,2).join(' · '))}</p><div class="collection-result-actions">${type==='films'?'<button class="primary" data-open>Open movie / show</button>':url?`<a class="primary" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Open saved listening link ↗</a>`:'<span class="muted small">Add a listening link in Director’s Cut.</span>'}<button data-another>Recommend another</button>${type==='films'?'<button data-reject-pick>Not the right movie</button>':''}</div></div></article>`;
   result.querySelector('[data-open]')?.addEventListener('click',()=>detail(picked.id));
+  result.querySelector('[data-reject-pick]')?.addEventListener('click',async e=>{e.currentTarget.disabled=true;try{await rejectPick(picked.id,'collection');root.querySelector('[data-pick]').click();}catch(error){toast(error.message);e.target.disabled=false;}});
   result.querySelector('[data-another]').onclick=()=>root.querySelector('[data-pick]').click();
   if(scroll)result.scrollIntoView({behavior:'smooth',block:'center'});
  }
