@@ -22,7 +22,7 @@ begin
  ) select jsonb_agg(to_jsonb(d) order by d.role,d.email) from (
  select a.*,
  (select count(*) from public.library l where l.user_id=a.user_id) as journal_count,
- (select count(*) from public.public_reviews r where r.user_id=a.user_id) as review_count,
+ (select count(*) from public.library r where r.user_id=a.user_id and nullif(btrim(r.review),'') is not null) as review_count,
  (select count(*) from public.events e where e.user_id=a.user_id) as activity_count
  from accounts a) d
  ),'[]'::jsonb);
