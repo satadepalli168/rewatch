@@ -1,0 +1,1 @@
+{"name":"rewatch-profile-database-tests","private":true,"type":"module","scripts":{"test":"node check.mjs ../../database/social-profiles.sql"},"dependencies":{"@electric-sql/pglite":"0.3.14"}}

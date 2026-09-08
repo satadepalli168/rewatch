@@ -1,0 +1,11 @@
+import {escapeHtml as esc,profileName} from './profile-components.js';
+import {profilePath} from './profile-route.js';
+export function mountCreatorAdmin(root,{db,toast}){
+ root.className='creator-admin';root.innerHTML='<h2>Creator verification</h2><p>Search profiles by name or username. Verification is controlled by admins.</p><form><label>Find a profile<input name="term" maxlength="100" placeholder="Name or username"></label><label>Show<select name="filter"><option value="all">All</option><option value="verified">Verified creators</option><option value="regular">Regular users</option></select></label><button>Search profiles</button></form><div data-creators></div>';
+ const form=root.querySelector('form'),result=root.querySelector('[data-creators]');let page=0,version=0;
+ async function load(){const n=++version;result.innerHTML='<p role="status">Loading…</p>';try{const {data,error}=await db.rpc('search_social_profiles',{term:form.elements.term.value,page_number:page,verified_filter:form.elements.filter.value});if(error)throw error;if(!root.isConnected||n!==version)return;
+ result.innerHTML=data.map(p=>`<article class="social-person"><a href="${profilePath(p.username)}">${profileName(p)} @${esc(p.username)}</a><button data-verify="${esc(p.username)}" data-enabled="${!p.is_verified_creator}">${p.is_verified_creator?'Revoke verification':'Verify creator'}</button></article>`).join('')||'<p>No profiles found. Members must choose a username first.</p>';result.innerHTML+=`<div class="public-pagination"><button data-page="${page-1}" ${page===0?'disabled':''}>Previous</button><button data-page="${page+1}" ${data.length<20?'disabled':''}>Next</button></div>`;
+ result.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{page=Number(b.dataset.page);load();});result.querySelectorAll('[data-verify]').forEach(b=>b.onclick=async()=>{const verified=b.dataset.enabled==='true';if(!confirm(`${verified?'Grant':'Revoke'} Verified Creator for @${b.dataset.verify}?`))return;b.disabled=true;const {error}=await db.rpc('set_creator',{target_username:b.dataset.verify,verified});if(error){toast(error.message);b.disabled=false;}else{toast('Creator status updated.');load();}});
+ }catch{if(n===version)result.innerHTML='<p role="alert">Could not load profiles. Search again to retry.</p>';}}
+ form.onsubmit=e=>{e.preventDefault();page=0;load();};load();
+}
