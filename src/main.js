@@ -30,6 +30,7 @@ import {mountAdminCatalog} from './admin-catalog.js';
 import {rewatchLevels,momentTypes,normalizeMoment,safeMomentUrl} from './taste.js';
 import './style.css';
 import './responsive.css';
+import './density.css';
 import {mountSupport} from './support.js';
 import {createIcons,icons} from './icons.js';
 import {catalog as starter,imageUrl} from './catalog.js';
