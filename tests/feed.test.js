@@ -16,12 +16,12 @@ test('recommend later waits seven days even after filters reset',()=>{
  assert.deepEqual(picks(entry,now+7*DAY-1),[]);
  assert.equal(picks(entry,now+7*DAY).length,1);
 });
-test('saved list is separate from rewatch and returns only after a day',()=>{
+test('journal save is separate from rewatch and returns only after a day',()=>{
  const entry=swipePatch('save',now);
  assert.equal(entry.saved,true);assert.equal(entry.rewatch,undefined);
  assert.deepEqual(picks(entry,now+DAY-1),[]);
  const result=picks(entry,now+DAY);assert.equal(result.length,1);
- assert.ok(result[0].reasons.includes('From your saved list'));
+ assert.ok(result[0].reasons.includes('From your journal'));
 });
 test('saving a hidden title does not override its permanent exclusion',()=>{
  assert.deepEqual(picks({...swipePatch('hide',now),...swipePatch('save',now)},now+2*DAY),[]);

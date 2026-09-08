@@ -28,7 +28,7 @@ export function recommend(catalog, filters, library={}, events=[], excluded=[], 
   if(filters.holiday==='Holiday'&&m.genres.includes('Family'))score++;
   score+=events.filter(e=>e.title_id===m.id&&e.type==='recommendation_helpful').length;
   score-=events.filter(e=>e.title_id===m.id&&e.type==='recommendation_skip').length*3;
-  if(library[m.id]?.saved){score+=4;reasons.unshift('From your saved list');}
+  if(library[m.id]?.saved){score+=4;reasons.unshift('From your journal');}
   return {...m,score,reasons:reasons.length?reasons:['A discovery from your selected filters']};
  }).sort((a,b)=>b.score-a.score);
 }
