@@ -1,12 +1,14 @@
 import {availableOn} from './streaming.js';
 import {feedEligible} from './feed.js';
+import {contentTaste} from './content-similarity.js';
 export function recommend(catalog, filters, library={}, events=[], excluded=[], now=Date.now()) {
- const preferred=Object.entries(library).filter(([,v])=>v.rewatch_meter>=4||(!v.rewatch_meter&&(v.rewatch||v.rating>=4))).flatMap(([id])=>catalog.find(m=>m.id===id)?.genres||[]);
+ const tasteMatch=contentTaste(catalog,library);
  const favoriteFilms=catalog.map(movie=>({movie,moments:(library[movie.id]?.director_cuts||[]).filter(c=>c.starred)})).filter(f=>f.moments.length);
  return catalog.filter(m=>availableOn(m,filters.service,filters.region)&&!excluded.includes(m.id)&&feedEligible(library[m.id],now)&&library[m.id]?.rewatch_meter!==1).filter(m=>(filters.genre==='Any genre'||m.genres.includes(filters.genre))&&(filters.language==='Any language'||m.language===filters.language)&&(filters.kind==='all'||m.kind===filters.kind)&&(!filters.time||m.runtime!=null&&m.runtime<=Number(filters.time))).map(m=>{
   const reasons=[];let score=0;
   if(m.moods?.includes(filters.mood)){score+=5;reasons.push(`Fits your ${filters.mood.toLowerCase()} mood`);}
-  if(m.genres.some(g=>preferred.includes(g))){score+=3;reasons.push('Similar to stories you loved');}
+  const match=tasteMatch(m);
+  if(match){score+=match.score;reasons.unshift(match.reason);}
   const meter=library[m.id]?.rewatch_meter;
   if(meter){score+={2:-5,3:0,4:3,5:5}[meter]||0;if(meter>=4)reasons.unshift(meter===5?'Saved in your personal gallery':'You said you’d watch this again');}
   else if(library[m.id]?.rewatch){score+=2;reasons.push('One of your rewatch favorites');}

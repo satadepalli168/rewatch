@@ -1,3 +1,4 @@
+import {validRating} from './rating.js';
 export const rewatchLevels = [
  'Will never rewatch',
  'Probably not again',
@@ -5,7 +6,7 @@ export const rewatchLevels = [
  'Yes, I’d watch again',
  'Save in my gallery',
 ];
-export const momentTypes = ['Song', 'Scene', 'Dialogue', 'Other moment'];
+export const momentTypes = ['Song', 'Album', 'Scene', 'Dialogue', 'Other moment'];
 export function safeMomentUrl(value) {
  const input=String(value||'').trim();
  if(!input)return '';
@@ -25,6 +26,7 @@ export function normalizeMoment(input,id) {
  return {id,type:input.type,title,creator,note,tags,url:safeMomentUrl(input.url),starred:input.starred===true};
 }
 export function applyTastePatch(previous,patch) {
+ if(Object.hasOwn(patch,'rating')&&!validRating(patch.rating))throw new Error('Choose a rating from 0.25 to 5 in quarter-point steps.');
  const result={...previous,...patch};
  if(Object.hasOwn(patch,'rewatch_meter')){
   const meter=patch.rewatch_meter;

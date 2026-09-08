@@ -16,7 +16,7 @@ create table public.library (
  title_id text not null references public.titles(id) on delete cascade,
  status text check(status in ('watchlist','watching','watched')),
  rewatch boolean not null default false,
- rating smallint check(rating between 1 and 5),
+ rating numeric check(rating between 0.25 and 5 and mod(rating * 4, 1) = 0),
  review text check(length(review)<=5000),
  primary key(user_id,title_id)
 );

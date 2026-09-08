@@ -9,7 +9,7 @@ create table public.public_reviews (
  author_name text not null default 'Rewatch member' check(char_length(author_name) between 1 and 60),
  review text not null check(char_length(btrim(review)) between 1 and 5000),
  rewatch_meter smallint not null check(rewatch_meter between 1 and 5),
- rating smallint check(rating between 1 and 5),
+ rating numeric check(rating between 0.25 and 5 and mod(rating * 4, 1) = 0),
  published_at timestamptz not null default now(),
  unique(user_id,title_id)
 );
