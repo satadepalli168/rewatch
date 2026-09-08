@@ -151,3 +151,6 @@ button[aria-pressed=true]:not([data-theme]):not([data-meter]),.quick-collection-
 .collection-sort{display:flex;align-items:center;gap:12px;justify-content:flex-end;margin:16px 0;color:var(--muted);font-size:13px}.collection-sort select{max-width:230px;width:auto}
 
 .your-take-heading{display:flex;align-items:center;gap:8px}.your-take-heading svg{width:24px;height:24px;flex-shrink:0}
+
+.swipe-experience .friendly-controls{grid-template-columns:repeat(3,minmax(0,1fr));max-width:420px}.swipe-experience .friendly-controls .your-take-action svg{color:var(--accent);width:54px;height:54px}.rewatch-info-toggle[aria-pressed="true"]{background:var(--accent);color:#24150e;border-color:var(--accent)}
+.rating-description{font-size:13px;line-height:1.5;color:var(--muted);min-height:20px;margin:10px 0}.rating-guide{margin-top:12px;font-size:13px;color:var(--muted)}.rating-guide summary{cursor:pointer;padding:10px 0}.rating-guide h4{color:var(--text);margin:18px 0 10px}.rating-guide dl>div{padding:8px 0;border-bottom:1px solid var(--line)}.rating-guide dt{font-weight:600;color:var(--text)}.rating-guide dd{margin:5px 0 0;line-height:1.5}

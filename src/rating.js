@@ -1,7 +1,31 @@
-export const ratingLabels=['Bad','Fair','Good','Great','Excellent'];
-export function ratingLabel(value){return validRating(value)&&value!==null?ratingLabels[Math.max(0,Math.ceil(value)-1)]:'Not rated';}
+export const ratingScale=[
+ [0.25,'Unwatchable','Utter failure with no redeeming qualities'],
+ [0.50,'Horrendous','Aggressively bad on every level'],
+ [0.75,'Abysmal','Offensive to filmmaking standards'],
+ [1.00,'Terrible','Complete waste of time and energy'],
+ [1.25,'Awful','Heavily flawed and difficult to sit through'],
+ [1.50,'Very Bad','High dissatisfaction and irritation'],
+ [1.75,'Bad','Mostly functional but poorly executed'],
+ [2.00,'Disappointing','Boring and mildly frustrating'],
+ [2.25,'Slightly Below Average','Missed potential'],
+ [2.50,'Average','Completely mediocre and neutral'],
+ [2.75,'Slightly Above Average','Watchable but forgettable'],
+ [3.00,'Decent','Generally pleased but highly conventional'],
+ [3.25,'Above Average','Pleasant surprise with good moments'],
+ [3.50,'Good','Thoroughly entertaining and satisfied'],
+ [3.75,'Very Good','Impressive with minor flaws'],
+ [4.00,'Great','Highly satisfying and well-crafted'],
+ [4.25,'Exceptional','Outstanding quality and execution'],
+ [4.50,'Excellent','Highly recommended and memorable'],
+ [4.75,'Elite','Nearly flawless masterpiece'],
+ [5.00,'Masterpiece','Perfect cinematic experience'],
+];
+export const ratingGroups=[['Peak Excellence',4,5],['Solid & Enjoyable',3,3.75],['Middle Ground',2,2.75],['Poor Quality',1,1.75],['Unwatchable',0.25,0.75]];
+export const ratingLabels=ratingScale.map(r=>r[1]);
 export function validRating(value){return value===null||(typeof value==='number'&&Number.isFinite(value)&&value>=0.25&&value<=5&&Number.isInteger(value*4));}
-export function ratingSlider(value=null){return `<div class="rating-slider"><div class="rating-slider-heading"><span>Rating</span><output>${value?`${value} / 5 · ${ratingLabel(value)}`:'Not rated'}</output></div><input type="range" min="0.25" max="5" step="0.25" value="${validRating(value)&&value!==null?value:0.25}" aria-label="Film rating" aria-valuetext="${value?`${value} out of 5, ${ratingLabel(value)}`:'Not rated'}"><input type="hidden" name="rating" value="${validRating(value)&&value!==null?value:''}"><div class="rating-slider-scale">${ratingLabels.map((label,i)=>`<span>${label}<small>${i===0?'0.25–1':i+1}</small></span>`).join('')}</div><button type="button" class="clear-rating quiet">Clear rating</button></div>`;}
-export function bindRatingSlider(root,onChange=()=>{},onCommit=()=>{}){const slider=root.querySelector('.rating-slider');if(!slider)return;const range=slider.querySelector('[type=range]'),value=slider.querySelector('[name=rating]'),output=slider.querySelector('output');range.oninput=()=>{value.value=range.value;output.textContent=`${range.value} / 5 · ${ratingLabel(Number(range.value))}`;range.setAttribute('aria-valuetext',`${range.value} out of 5, ${ratingLabel(Number(range.value))}`);onChange(Number(range.value));};range.onchange=()=>onCommit(Number(value.value));range.onclick=()=>{range.oninput();onCommit(Number(value.value));};slider.querySelector('.clear-rating').onclick=()=>{value.value='';range.value='0.25';output.textContent='Not rated';range.setAttribute('aria-valuetext','Not rated');onChange(null);onCommit(null);};}
-
-export function personalRating(value){return typeof value==='number'&&validRating(value)?`<span class="personal-rating"><span aria-hidden="true">★</span> You rated <strong>${value} / 5</strong><span class="personal-rating-label">· ${ratingLabel(value)}</span></span>`:'';}
+export function ratingLabel(value){return validRating(value)&&value!==null?ratingScale[value*4-1][1]:'Not rated';}
+export function ratingDescription(value){return validRating(value)&&value!==null?ratingScale[value*4-1][2]:'';}
+const display=value=>validRating(value)&&value!==null?`${value.toFixed(2)} / 5 · ${ratingLabel(value)}`:'Not rated';
+export function ratingSlider(value=null){return `<div class="rating-slider"><div class="rating-slider-heading"><span>Rating</span><output>${display(value)}</output></div><input type="range" min="0.25" max="5" step="0.25" value="${validRating(value)&&value!==null?value:0.25}" aria-label="Film rating" aria-valuetext="${value?`${value.toFixed(2)} out of 5, ${ratingLabel(value)}`:'Not rated'}"><input type="hidden" name="rating" value="${validRating(value)&&value!==null?value:''}"><p class="rating-description" aria-live="polite">${ratingDescription(value)}</p><div class="rating-slider-scale"><span>Unwatchable<small>0.25</small></span><span>Average<small>2.50</small></span><span>Masterpiece<small>5.00</small></span></div><button type="button" class="clear-rating quiet">Clear rating</button><details class="rating-guide"><summary>See the full rating scale</summary>${ratingGroups.map(([group,min,max])=>`<section><h4>${group} (${min.toFixed(2)}–${max.toFixed(2)})</h4><dl>${ratingScale.filter(([n])=>n>=min&&n<=max).reverse().map(([n,label,description])=>`<div><dt>${n.toFixed(2)} · ${label}</dt><dd>${description}</dd></div>`).join('')}</dl></section>`).join('')}</details></div>`;}
+export function bindRatingSlider(root,onChange=()=>{},onCommit=()=>{}){const slider=root.querySelector('.rating-slider');if(!slider)return;const range=slider.querySelector('[type=range]'),value=slider.querySelector('[name=rating]'),output=slider.querySelector('output'),description=slider.querySelector('.rating-description');range.oninput=()=>{value.value=range.value;const score=Number(range.value);output.textContent=display(score);description.textContent=ratingDescription(score);range.setAttribute('aria-valuetext',`${score.toFixed(2)} out of 5, ${ratingLabel(score)}`);onChange(score);};range.onchange=()=>onCommit(Number(value.value));range.onclick=()=>{range.oninput();onCommit(Number(value.value));};slider.querySelector('.clear-rating').onclick=()=>{value.value='';range.value='0.25';output.textContent='Not rated';description.textContent='';range.setAttribute('aria-valuetext','Not rated');onChange(null);onCommit(null);};}
+export function personalRating(value){return typeof value==='number'&&validRating(value)?`<span class="personal-rating"><span aria-hidden="true">★</span> You rated <strong>${value.toFixed(2)} / 5</strong><span class="personal-rating-label">· ${ratingLabel(value)}</span></span>`:'';}

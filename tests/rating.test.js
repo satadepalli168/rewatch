@@ -14,6 +14,8 @@ test('slider preserves fractional value and has accessible quarter-point bounds'
 
 test('rating descriptions cover quarter-point scores without losing precision',async()=>{
  const {ratingLabel}=await import('../src/rating.js');
- for(const [score,label] of [[0.25,'Bad'],[1,'Bad'],[1.25,'Fair'],[2.5,'Good'],[3.75,'Great'],[4.25,'Excellent'],[5,'Excellent'],[null,'Not rated']])assert.equal(ratingLabel(score),label);
- assert.match(ratingSlider(3.75),/3.75 out of 5, Great/);
+ for(const [score,label] of [[0.25,'Unwatchable'],[1,'Terrible'],[1.25,'Awful'],[2.5,'Average'],[3.75,'Very Good'],[4.25,'Exceptional'],[5,'Masterpiece'],[null,'Not rated']])assert.equal(ratingLabel(score),label);
+ assert.match(ratingSlider(3.75),/3.75 out of 5, Very Good/);
 });
+
+test('every quarter point has its own label and description',async()=>{const {ratingScale,ratingDescription}=await import('../src/rating.js');assert.equal(ratingScale.length,20);assert.equal(new Set(ratingScale.map(r=>r[1])).size,20);for(let n=0.25;n<=5;n+=0.25)assert.ok(ratingDescription(n));assert.equal(ratingDescription(4.75),'Nearly flawless masterpiece');assert.match(ratingSlider(5),/5.00 \/ 5 · Masterpiece/);});
