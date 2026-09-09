@@ -55,12 +55,19 @@ export function drawStory({movie,entry,excerpt,theme,poster,logo}){
  if(poster){c.save();c.beginPath();c.roundRect(112,420,322,483,20);c.clip();const scale=Math.max(322/poster.width,483/poster.height),w=poster.width*scale,h=poster.height*scale;c.drawImage(poster,112+(322-w)/2,420+(483-h)/2,w,h);c.restore();}
  else {c.fillStyle=muted;c.font='24px sans-serif';c.fillText('POSTER UNAVAILABLE',134,665);}
  c.fillStyle=accent;c.font='bold 23px sans-serif';wrapStoryText('Here is my rewatch review of this film',t=>c.measureText(t).width,460,2).lines.forEach((line,i)=>c.fillText(line,478,430+i*30));
- c.fillStyle=ink;c.font='bold 48px sans-serif';wrapStoryText(movie.title,t=>c.measureText(t).width,460,5).lines.forEach((l,i)=>c.fillText(l,478,513+i*59));
- c.fillStyle=muted;c.font='25px sans-serif';wrapStoryText(`${movie.year||''} · ${movie.language||''}${movie.edition_type==='dubbed'?' · Dubbed':''}`,t=>c.measureText(t).width,458,2).lines.forEach((l,i)=>c.fillText(l,478,828+i*34));
+ c.fillStyle=ink;c.font='bold 48px sans-serif';wrapStoryText(movie.title,t=>c.measureText(t).width,460,3).lines.forEach((l,i)=>c.fillText(l,478,513+i*59));
+ c.fillStyle=muted;c.font='24px sans-serif';
+ const metadata=[
+  [movie.language||'Language unavailable',675,1],
+  [`Genre: ${(movie.genres||[]).join(' · ')||'Unavailable'}`,716,2],
+  [`Cast: ${(movie.cast||[]).map(person=>typeof person==='string'?person:person.name).filter(Boolean).join(', ')||'Unavailable'}`,791,2],
+  [`Release: ${movie.release_date||movie.year||'Unavailable'}`,880,1]
+ ];
+ for(const [text,y,maxLines] of metadata)wrapStoryText(text,t=>c.measureText(t).width,458,maxLines).lines.forEach((line,i)=>c.fillText(line,478,y+i*30));
  c.fillStyle=accent;c.font='bold 34px sans-serif';c.fillText(entry.rating?`Rating: ${entry.rating}/5 stars`:'Rating: Not rated',112,970);
  c.fillStyle=ink;c.font='40px sans-serif';const review=wrapStoryText(excerpt.trim()||'A story for my next movie night.',t=>c.measureText(t).width,856,11);review.lines.forEach((l,i)=>c.fillText(l,112,1070+i*47));
  c.fillStyle=accent;c.fillRect(112,1624,72,4);c.font='bold 28px sans-serif';c.fillText('My thoughts. My rewatch review.',112,1682);
- c.fillStyle=muted;c.font='24px sans-serif';c.textAlign='center';c.fillText('rewatch.world',540,1786);c.textAlign='left';
+ c.fillStyle=muted;c.font='bold 32px sans-serif';c.textAlign='center';c.fillText('rewatch.world',540,1786);c.textAlign='left';
  return {canvas,truncated:review.truncated};
 }
 
