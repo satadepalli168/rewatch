@@ -13,3 +13,5 @@ export function safeSignInReturn(value){
  const target=url.hash?cleanRoute(url.hash):url.pathname+url.search;
  return target.startsWith('//')?'/home':target;
 }
+
+export function shouldRestoreSignIn(pathname){return pathname==='/'||pathname==='/login';}

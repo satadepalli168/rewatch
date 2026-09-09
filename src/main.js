@@ -15,7 +15,7 @@ import {personalRating} from './rating.js';
 import {rejectRecommendation,feedbackSummary} from './recommendation-feedback.js';
 import {mountTestSubscribers} from './test-subscribers.js';
 import {refreshMusicCatalog,hydrateMusicMoment} from '../backend/features/music/catalog.js';
-import {authEntryRoute,safeSignInReturn} from './auth-route.js';
+import {authEntryRoute,safeSignInReturn,shouldRestoreSignIn} from './auth-route.js';
 import {loadTitleCatalog} from './title-catalog.js';
 import {installIconHelp} from './icon-help.js';
 import {ratingSlider,bindRatingSlider,parseRating} from './rating.js';
@@ -305,13 +305,14 @@ document.documentElement.dataset.theme=localStorage.getItem('rewatch-theme')||'d
 if(sessionStorage.getItem('rewatch-signing-in')){const boot=document.querySelector('#boot-message');if(boot)boot.textContent='Signing into Rewatch…';}
 try{await initialize();if(db&&user&&access.allowed&&!location.pathname.startsWith('/profile/'))await reloadCatalog();}catch(e){toast(`Could not load your account or master catalog: ${e.message}`);}
 try{const response=!db?await fetch('/telugu-catalog.json'):null;if(response?.ok&&response.headers.get('content-type')?.includes('application/json')){const payload=await response.json();if(Array.isArray(payload.movies)){catalog=[...new Map([...catalog,...payload.movies].map(m=>[m.id,m])).values()];importInfo=payload;}}}catch(e){toast('The Telugu catalog could not be loaded. Showing available titles.');}
-if(user&&access.allowed){
+if(user&&access.allowed&&shouldRestoreSignIn(location.pathname)){
  const entryReturn=sessionStorage.getItem('rewatch-entry-return');if(entryReturn){sessionStorage.removeItem('rewatch-entry-return');history.replaceState(null,'',safeSignInReturn(entryReturn));view=viewFromHash();}
  const profileReturn=sessionStorage.getItem('rewatch-profile-return');if(profileReturn&&parseProfileRoute(profileReturn.split('?')[0])&&!parseProfileRoute(profileReturn.split('?')[0]).invalid){sessionStorage.removeItem('rewatch-profile-return');history.replaceState(null,'',profileReturn);}
  const pending=sessionStorage.getItem('rewatch-login-save'),back=sessionStorage.getItem('rewatch-login-return');
  if(pending){try{await save(pending,journalSavePatch());sessionStorage.removeItem('rewatch-login-save');toast('Saved to your journal.');}catch{toast('Could not save this title. Please try again from its page.');}}
  if(back?.startsWith('#film/')||back==='#browse'){sessionStorage.removeItem('rewatch-login-return');goRoute(back,{replace:true,notify:false});view=viewFromHash();}
 }
+if(user&&access.allowed){for(const key of ['rewatch-entry-return','rewatch-profile-return','rewatch-login-return','rewatch-login-save'])sessionStorage.removeItem(key);}
 appReady=true;sessionStorage.removeItem('rewatch-signing-in');
 render();
 

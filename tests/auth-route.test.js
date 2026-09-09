@@ -10,3 +10,9 @@ test('sign-in return preserves local screens and rejects external destinations',
  for(const route of ['/#library','/#swipe','/profile/cinemate/watched?rating=4'])assert.equal(safeSignInReturn(route),route.replace('/#','/'));
  for(const route of [null,'https://evil.example','//evil.example','/\\evil.example','/login','/#login','/'])assert.equal(safeSignInReturn(route),'/home');
 });
+
+test('login return state cannot override a directly loaded app page',async()=>{
+ const {shouldRestoreSignIn}=await import('../src/auth-route.js');
+ for(const route of ['/home','/swipe','/browse','/admin/settings','/profile/cinemate'])assert.equal(shouldRestoreSignIn(route),false);
+ for(const route of ['/','/login'])assert.equal(shouldRestoreSignIn(route),true);
+});
