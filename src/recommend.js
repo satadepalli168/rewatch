@@ -1,3 +1,4 @@
+import {recentRecommendationKeys} from './recommendation-freshness.js';
 import {isReleased} from './release-eligibility.js';
 import {trainFeedbackModel} from './feedback-model.js';
 import {browseTaste} from './browse-taste.js';
@@ -19,7 +20,7 @@ function tasteContext(catalog,library,events){
 export function recommend(catalog, filters, library={}, events=[], excluded=[], now=Date.now(),tasteCatalog=catalog) {
  const {learned,browseMatch,tasteMatch}=tasteContext(tasteCatalog,library,events);
  const helpful=new Map(),skipped=new Map();for(const e of events){const counts=e.type==='recommendation_helpful'?helpful:e.type==='recommendation_skip'?skipped:null;if(counts)counts.set(e.title_id,(counts.get(e.title_id)||0)+1);}
- const hidden=hiddenTitleKeys(tasteCatalog,library);
+ const hidden=hiddenTitleKeys(tasteCatalog,library),recent=recentRecommendationKeys(tasteCatalog,events,now);
  const feedbackMatch=feedbackTaste(tasteCatalog,events,filters,library);
  const favoriteFilms=tasteCatalog.map(movie=>({movie,moments:(library[movie.id]?.director_cuts||[]).filter(c=>c.starred&&!c.removed&&!c.do_not_recommend&&!c.catalog_unavailable)})).filter(f=>f.moments.length&&!library[f.movie.id]?.journal_removed&&!library[f.movie.id]?.feed_hidden&&library[f.movie.id]?.status!=='never');
  return catalog.filter(m=>isReleased(m,new Date(now))&&!hidden.has(titleKey(m))&&availableOn(m,filters.service,filters.region)&&!excluded.includes(m.id)&&feedEligible(library[m.id],now)&&library[m.id]?.rewatch_meter!==1).filter(m=>(filters.genre==='Any genre'||m.genres.includes(filters.genre))&&(filters.language==='Any language'||m.language===filters.language)&&(filters.kind==='all'||m.kind===filters.kind)&&(!filters.time||m.runtime!=null&&m.runtime<=Number(filters.time))).map(m=>{
@@ -52,5 +53,5 @@ export function recommend(catalog, filters, library={}, events=[], excluded=[], 
   score-=(skipped.get(m.id)||0)*3;
   if(library[m.id]?.saved&&!library[m.id]?.journal_removed){score+=4;reasons.unshift('From your journal');}
   return {...m,score,reasons:reasons.length?reasons:['A discovery from your selected filters']};
- }).sort((a,b)=>{const saved=m=>{const e=library[m.id]||{};return !e.journal_removed&&!!(e.saved||e.status||e.rewatch||e.rating);};return Number(saved(b))-Number(saved(a))||b.score-a.score;});
+ }).sort((a,b)=>{const saved=m=>{const e=library[m.id]||{};return !e.journal_removed&&!!(e.saved||e.status||e.rewatch||e.rating);};return Number(recent.has(titleKey(a)))-Number(recent.has(titleKey(b)))||Number(saved(b))-Number(saved(a))||b.score-a.score;});
 }

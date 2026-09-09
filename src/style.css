@@ -188,3 +188,4 @@ button[aria-pressed=true]:not([data-theme]):not([data-meter]),.quick-collection-
 .recommendation-hero .glass{color:var(--text);background:var(--raised);border-color:var(--line)}
 .recommendation-hero .hero-bottom{position:static;padding:0 20px 20px;display:flex;justify-content:flex-start}
 }
+.story-shelf [data-board]{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;min-height:64px}.story-shelf [data-board][aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}

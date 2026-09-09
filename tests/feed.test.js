@@ -30,9 +30,9 @@ test('exhausted feed never recycles excluded or postponed titles',()=>{
  assert.deepEqual(picks({},now,['a']),[]);
  assert.deepEqual(picks(swipePatch('later',now)),[]);
 });
-test('swipe supports all six languages and includes 2000 but excludes 1999 and shows',()=>{
- const data=['Telugu','Hindi','English','Tamil','Malayalam','Kannada'].map((language,i)=>({...film,language,id:String(i)}));
- assert.equal(swipeCatalog([...data,{...film,year:1999},{...film,kind:'tv'},{...film,language:'Japanese'}]).length,6);
+test('swipe supports all seven languages and includes 2000 but excludes 1999 and shows',()=>{
+ const data=['Telugu','Hindi','English','Tamil','Malayalam','Kannada','Japanese'].map((language,i)=>({...film,language,id:String(i)}));
+ assert.equal(swipeCatalog([...data,{...film,year:1999},{...film,kind:'tv'},{...film,language:'French'}]).length,7);
 });
 
 test('never-watch status excludes a title until the status changes',()=>{assert.equal(feedEligible({status:'never'}),false);assert.equal(feedEligible({status:'watchlist'}),true);assert.equal(feedEligible({status:'watched',feed_hidden:true}),false);});

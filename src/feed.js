@@ -1,4 +1,4 @@
-export const swipeLanguages=['Telugu','Hindi','English','Tamil','Malayalam','Kannada'];
+export const swipeLanguages=['Telugu','Hindi','English','Tamil','Malayalam','Kannada','Japanese'];
 export const DAY=24*60*60*1000;
 const swipeCatalogs=new WeakMap();
 export function swipeCatalog(catalog){if(!swipeCatalogs.has(catalog))swipeCatalogs.set(catalog,catalog.filter(m=>m.kind==='movie'&&m.year>=2000&&swipeLanguages.includes(m.language)));return swipeCatalogs.get(catalog);}
