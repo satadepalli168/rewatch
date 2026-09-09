@@ -5,13 +5,21 @@ import {hiddenTitleKeys,titleKey,feedbackTaste} from './recommendation-feedback.
 import {availableOn} from './streaming.js';
 import {feedEligible} from './feed.js';
 import {contentTaste} from './content-similarity.js';
+const contexts=new WeakMap();
+const memoizeTitle=fn=>{const results=new Map();return movie=>{if(!results.has(movie.id))results.set(movie.id,fn(movie));return results.get(movie.id);};};
+function tasteContext(catalog,library,events){
+ const signature=JSON.stringify(Object.entries(library).map(([id,e])=>[id,e.status,e.rating,e.saved,e.interested,e.feed_hidden,e.journal_removed,e.rewatch,e.rewatch_meter,e.director_cuts]));
+ const old=contexts.get(catalog);
+ if(old&&old.signature===signature&&old.events===events&&old.count===events.length)return old;
+ const value={signature,events,count:events.length,learned:trainFeedbackModel(catalog,library,events),browseMatch:browseTaste(catalog,events),tasteMatch:contentTaste(catalog,library)};
+ value.learned.score=memoizeTitle(value.learned.score);value.tasteMatch=memoizeTitle(value.tasteMatch);value.browseMatch=memoizeTitle(value.browseMatch);
+ contexts.set(catalog,value);return value;
+}
 export function recommend(catalog, filters, library={}, events=[], excluded=[], now=Date.now(),tasteCatalog=catalog) {
- const learned=trainFeedbackModel(tasteCatalog,library,events);
- const browseMatch=browseTaste(tasteCatalog,events);
+ const {learned,browseMatch,tasteMatch}=tasteContext(tasteCatalog,library,events);
  const helpful=new Map(),skipped=new Map();for(const e of events){const counts=e.type==='recommendation_helpful'?helpful:e.type==='recommendation_skip'?skipped:null;if(counts)counts.set(e.title_id,(counts.get(e.title_id)||0)+1);}
  const hidden=hiddenTitleKeys(tasteCatalog,library);
  const feedbackMatch=feedbackTaste(tasteCatalog,events,filters,library);
- const tasteMatch=contentTaste(tasteCatalog,library);
  const favoriteFilms=tasteCatalog.map(movie=>({movie,moments:(library[movie.id]?.director_cuts||[]).filter(c=>c.starred&&!c.removed&&!c.do_not_recommend&&!c.catalog_unavailable)})).filter(f=>f.moments.length&&!library[f.movie.id]?.journal_removed&&!library[f.movie.id]?.feed_hidden&&library[f.movie.id]?.status!=='never');
  return catalog.filter(m=>isReleased(m,new Date(now))&&!hidden.has(titleKey(m))&&availableOn(m,filters.service,filters.region)&&!excluded.includes(m.id)&&feedEligible(library[m.id],now)&&library[m.id]?.rewatch_meter!==1).filter(m=>(filters.genre==='Any genre'||m.genres.includes(filters.genre))&&(filters.language==='Any language'||m.language===filters.language)&&(filters.kind==='all'||m.kind===filters.kind)&&(!filters.time||m.runtime!=null&&m.runtime<=Number(filters.time))).map(m=>{
   const reasons=[];let score=feedbackMatch(m);const learnedScore=learned.score(m);score+=learnedScore;if(learnedScore>1)reasons.push('Matches patterns learned from your feedback');const browsing=browseMatch(m);if(browsing){score+=browsing;reasons.push('Matches films you explored in Browse');}if(score>0)reasons.push('Similar to suggestions you marked right');

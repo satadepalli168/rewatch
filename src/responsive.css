@@ -92,3 +92,8 @@ dialog form,dialog section { min-width:0; }
 @media(max-width:640px){.sidebar .mobile-menu-toggle{display:flex;position:absolute;right:12px;top:5px;width:44px;height:44px;padding:10px;z-index:2}.sidebar .brand-caption{display:none}}
 
 .weekly-releases{margin:24px 0}.weekly-release-grid{display:flex;gap:16px;overflow-x:auto;padding-bottom:12px;scroll-snap-type:x proximity}.weekly-release-grid article{flex:0 0 160px;scroll-snap-align:start}.weekly-release-grid img{width:160px;aspect-ratio:2/3;object-fit:cover;border-radius:12px}.weekly-release-grid h3{font-size:15px;margin:10px 0 6px}.weekly-release-grid p{font-size:12px}
+
+.rating-slider[hidden]{display:none!important}
+.weekly-release-grid .poster-fallback{width:160px;aspect-ratio:2/3;display:grid;place-items:center;padding:16px;background:var(--tint);border-radius:12px;text-align:center}.sidebar .nav-item svg{width:20px;height:20px;stroke-width:1.8}
+
+.your-take-icon{width:44px;height:44px;min-height:44px;padding:10px;border-radius:50%;color:var(--accent)}.your-take-icon svg{width:22px;height:22px}

@@ -4,7 +4,7 @@ export async function loadTitleCatalog(db){
  const page=async offset=>{const result=await db.from('titles').select(columns,offset===0?{count:'exact'}:{}).is('deleted_at',null).order('id').range(offset,offset+999);if(result.error)throw result.error;return result;};
  const first=await page(0),rows=[...first.data];
  if(Number.isInteger(first.count)){
-  for(let offset=1000;offset<first.count;offset+=3000){const pages=await Promise.all([offset,offset+1000,offset+2000].filter(n=>n<first.count).map(page));for(const result of pages)rows.push(...result.data);}
+  for(let offset=1000;offset<first.count;offset+=6000){const pages=await Promise.all([offset,offset+1000,offset+2000,offset+3000,offset+4000,offset+5000].filter(n=>n<first.count).map(page));for(const result of pages)rows.push(...result.data);}
  }else if(first.data.length===1000){for(let offset=1000;;offset+=1000){const result=await page(offset);rows.push(...result.data);if(result.data.length<1000)break;}}
  return [...new Map(rows.map(row=>[row.id,row])).values()];
 }
