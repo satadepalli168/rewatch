@@ -122,3 +122,17 @@ Only Admin may edit or delete shared music. Members may register a new shared so
 License reference: [MIT license, Open Source Initiative](https://opensource.org/license/mit). Rewatch’s own license is in the repository root. The personal/non-commercial description refers to the project’s purpose, not a restriction on permitted code reuse.
 
 The Admin deletion and music registration RPCs intentionally use `SECURITY DEFINER` with a fixed empty search path and explicit `auth.uid()` plus Admin/member checks. Direct table DELETE remains revoked. Supabase's [authenticated security-definer advisory](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable) flags their callable status; those entry points are intentional and must retain their authorization checks during future changes.
+
+
+### Home, Swipe, and Browse
+Home waits for Find my movie. A valid saved collection candidate is ranked before discoveries, using ratings, rewatch history, cast, director, genres and starred music moments. Accepting keeps the chosen title on screen; rejecting permanently hides it across type tabs. Changing mood or filters applies when Find my movie is clicked again.
+
+Swipe is an intake queue for titles without ratings or status. Alternate editions of a touched title are excluded too. Mobile uses a tall, uncropped poster.
+
+Browse automatically ranks results using recent title opens and title-search matches. It stores matching title IDs, not raw search text, in the existing activity table. Passive signals are capped below explicit feedback. Recently displayed titles are deprioritized on the next visit within the current browser session; explicit search remains focused on the query.
+
+Access requests now expose Edit and Delete. Pending requests can be approved or declined inside Edit. Deletion uses the installed admin-only function in database/delete-access-request.sql and removes only the request record. Existing membership is managed separately in Subscribers.
+
+The reviewed first soundtrack batch is database/soundtrack-starter-import.sql: seven Apple catalog releases with 62 tracks, linked to six existing films. It was imported into Rewatch on 2026-09-08. Language refers to the soundtrack edition, which may include instrumental or multilingual tracks. Source artwork and listening URLs are retained.
+
+The hybrid ranking now adds a regularized per-user logistic model trained from explicit positive and negative outcomes. It trains locally from up to 400 distinct title examples; duplicate editions count once. Browsing affects ranking but is not treated as a training label. With only one outcome class or no feedback, content/history scoring remains the fallback. Model scores never override hard filters, permanent exclusions, or Swipe intake eligibility. This is a lightweight preference model, not a fine-tuned language model; no accuracy improvement has been measured on production users yet.

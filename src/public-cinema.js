@@ -24,8 +24,12 @@ export function publishedPayload({id,userId,author,review,meter,rating}){
  if(!validRating(stars))throw new Error('Choose a rating from 0.25 to 5 in quarter-point steps.');
  return {user_id:userId,title_id:id,author_name:String(author||'Rewatch member').trim().slice(0,60)||'Rewatch member',review:String(review).trim(),rewatch_meter:Number(meter),rating:stars};
 }
-export function mountPublicCinema(root,{db,catalog,user,allowed,library,save,login,esc,toast,onWrite,onManage,onRecommend,embedded=false}){
- let version=0,timer=null,page=0,search='',language='',reviewPage=0,recommendMode=false,seenTitles=new Set(),visibleTitles=[];
+export function mountPublicCinema(root,{db,catalog,user,allowed,library,save,login,esc,toast,onWrite,onManage,onRecommend,onInteraction=()=>{},embedded=false}){
+ root.onclick=event=>{const link=event.target.closest('a[href^="/film/"]');if(link)onInteraction('browse_open',decodeURIComponent(link.getAttribute('href').slice(6)),{});};
+ let version=0,timer=null,page=0,search='',language='',reviewPage=0,recommendMode=true,seenTitles=new Set(),visibleTitles=[];
+ const historyKey='rewatch-browse-seen:'+(user?.id||'demo');
+ let previous=[];try{previous=JSON.parse(sessionStorage.getItem(historyKey)||'[]');if(!Array.isArray(previous))previous=[];}catch{}
+ const recent=new Set(previous);
  const route=publicRoute(currentRoute());
  document.title=route?'Rewatch review | Rewatch':'Browse films | Rewatch';
  const navigate=hash=>goRoute(hash);
@@ -40,19 +44,19 @@ export function mountPublicCinema(root,{db,catalog,user,allowed,library,save,log
  const localReviews=()=>JSON.parse(localStorage.getItem('rewatch-demo-public-reviews')||'[]');
  const bindImages=()=>{}; // Global capture handler covers asynchronous posters too.
  async function browse(){
-  body.innerHTML=`<section class="public-intro"><div class="eyebrow">SOME STORIES DESERVE ANOTHER WATCH</div><h1>Find your next<br><em>great story.</em></h1><p>Find a movie or show, explore its details, and open Your Take to rate it or save it to your collection.</p></section><form id="public-search-form" class="public-search"><label>Find a movie, show or profile<input type="search" name="title" placeholder="Search for a film, show or member…" aria-label="Search movies, shows and profiles"></label><label>Language<select name="language"><option value="">All languages</option>${['Telugu','Hindi','English','Tamil','Malayalam','Kannada','Korean'].map(l=>`<option>${l}</option>`).join('')}</select></label><button class="primary" type="submit">Search →</button></form><div id="public-results" aria-live="polite"></div>`;
+  body.innerHTML=`<section class="public-intro"><div class="eyebrow">SOME STORIES DESERVE ANOTHER WATCH</div><h1>Find your next<br><em>great story.</em></h1><p>Fresh recommendations each visit, shaped by the titles you explore and search for. Open Your Take to rate or save a title.</p></section><form id="public-search-form" class="public-search"><label>Find a movie, show or profile<input type="search" name="title" placeholder="Search for a film, show or member…" aria-label="Search movies, shows and profiles"></label><label>Language<select name="language"><option value="">All languages</option>${['Telugu','Hindi','English','Tamil','Malayalam','Kannada','Korean'].map(l=>`<option>${l}</option>`).join('')}</select></label><button class="primary" type="submit">Search →</button></form><div id="public-results" aria-live="polite"></div>`;
   const form=body.querySelector('form'),results=body.querySelector('#public-results');
   async function load(){const n=++version;results.innerHTML='<p>Finding stories…</p>';try{
    let titles;
-   titles=catalog.filter(m=>m.title.toLowerCase().includes(search.toLowerCase())&&(!language||m.language===language)).sort((a,b)=>a.title.localeCompare(b.title)||a.id.localeCompare(b.id));if(recommendMode)titles=(onRecommend?onRecommend(titles):titles).filter(m=>!seenTitles.has(m.id));titles=titles.slice(page*24,page*24+24);visibleTitles=titles.map(m=>m.id);
+   titles=catalog.filter(m=>m.title.toLowerCase().includes(search.toLowerCase())&&(!language||m.language===language)).sort((a,b)=>a.title.localeCompare(b.title)||a.id.localeCompare(b.id));if(onRecommend)titles=(onRecommend?onRecommend(titles):titles).filter(m=>!seenTitles.has(m.id));if(!search)titles.sort((a,b)=>Number(recent.has(a.id))-Number(recent.has(b.id)));titles=titles.slice(page*24,page*24+24);visibleTitles=titles.map(m=>m.id);if(!search){try{sessionStorage.setItem(historyKey,JSON.stringify([...previous.filter(id=>!visibleTitles.includes(id)),...visibleTitles].slice(-500)));}catch{}}
    if(!current(n))return;
    results.innerHTML=`${allowed&&search?'<section id="browse-profile-results"></section><h2>Movies &amp; shows</h2>':''}<div class="movie-grid">${titles.map(m=>`<article class="movie-card"><a class="poster" href="/film/${encodeURIComponent(m.id)}">${poster(m)}</a>${personalRating(library[m.id]?.rating)}<a class="card-title" href="/film/${encodeURIComponent(m.id)}">${esc(m.title)}</a><p class="small muted">${m.year} · ${esc(m.language)} · ${m.edition_type==='dubbed'?'Dubbed':'Original'}</p><button type="button" data-browse-review="${esc(m.id)}">Your Take</button></article>`).join('')}</div>${!titles.length?'<p>No more matching titles. Change your search or language to explore more.</p>':''}<div class="public-pagination"><button data-prev ${page===0?'disabled':''}>Previous</button><span>Page ${page+1}</span><button data-next ${titles.length<24?'disabled':''}>Next</button><button class="primary" data-browse-more>Recommend more</button></div>`;
    results.querySelectorAll('[data-browse-review]').forEach(button=>button.onclick=()=>allowed?onManage(button.dataset.browseReview):signIn(button.dataset.browseReview));
    const profiles=results.querySelector('#browse-profile-results');if(profiles)mountProfileSearch(profiles,{db,query:search,esc});
-   results.querySelector('[data-browse-more]').onclick=()=>{visibleTitles.forEach(id=>seenTitles.add(id));recommendMode=true;page=0;load();};
+   results.querySelector('[data-browse-more]').onclick=()=>{visibleTitles.forEach(id=>seenTitles.add(id));recommendMode=true;search='';form.elements.title.value='';page=0;load();};
    results.querySelector('[data-prev]').onclick=()=>{page--;load();};results.querySelector('[data-next]').onclick=()=>{page++;load();};bindImages();
   }catch{if(current(n))results.innerHTML='<p role="alert">The catalog could not load. Please try searching again.</p>';}}
-  const update=()=>{clearTimeout(timer);page=0;recommendMode=false;seenTitles.clear();search=form.elements.title.value.trim();language=form.elements.language.value;load();};
+  const update=()=>{clearTimeout(timer);page=0;recommendMode=false;seenTitles.clear();search=form.elements.title.value.trim();language=form.elements.language.value;if(search.length>=2){const ids=catalog.filter(m=>m.title.toLowerCase().includes(search.toLowerCase())).slice(0,5).map(m=>m.id);if(ids.length)onInteraction('browse_search',null,{title_ids:ids});}load();};
   form.onsubmit=e=>{e.preventDefault();update();};form.elements.title.oninput=()=>{clearTimeout(timer);timer=setTimeout(update,250);};form.elements.language.onchange=update;load();
  }
  async function film(){

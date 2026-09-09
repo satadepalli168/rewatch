@@ -8,6 +8,7 @@ function features(movie) {
   ['genre', movie.genres || [], 1],
   ['cast', movie.cast || [], 1.5],
   ['director', [movie.director], 2],
+  ['music', movie.music_creators || [], 1.5],
  ]) for (const value of values) {
   const name = normalize(value);
   if (name && !['unknown', 'n/a', 'nan', 'null'].includes(name)) result.set(`${field}:${name}`, weight);
