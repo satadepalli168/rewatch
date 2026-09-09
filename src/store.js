@@ -1,3 +1,4 @@
+import {fetchWithTimeout} from './network.js';
 import {commitOptimistic} from './optimistic-save.js';
 import {refreshMusicCatalog,hydrateMusicMoment,persistMusicMoments} from '../backend/features/music/catalog.js';
 import {readAccess,updateEnrollment} from '../backend/features/auth/repository.js';
@@ -7,7 +8,7 @@ import {normalizeStoryboard} from './storyboard-data.js';
 import {applyTastePatch} from './taste.js';
 import {createClient} from '@supabase/supabase-js';
 const url=import.meta.env.VITE_SUPABASE_URL,key=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-export const db=url&&key?createClient(url,key):null;
+export const db=url&&key?createClient(url,key,{global:{fetch:fetchWithTimeout}}):null;
 export let user=null;
 export let access={allowed:false,role:'none',subscriber_enrollment:false};
 export async function refreshAccess(){if(!db||!user)return access;const {data,error}=await readAccess(db);if(error)throw error;access=data;return access;}
@@ -17,7 +18,7 @@ export let library={}; export let events=[];
 function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}}
 export async function initialize(){
  if(db){const {data,error}=await db.auth.getSession();if(error)throw error;user=data.session?.user||null;}
- if(user){await refreshAccess();if(!access.allowed)return;const results=await Promise.all([readLibrary(db,user.id),readActivity(db,user.id)]);for(const r of results)if(r.error)throw r.error;await refreshMusicCatalog(db);library=Object.fromEntries(results[0].data.map(r=>[r.title_id,{...r,director_cuts:(r.director_cuts||[]).map(hydrateMusicMoment)}]));events=results[1].data;}
+ if(user){await refreshAccess();if(!access.allowed)return;const results=await Promise.all([readLibrary(db,user.id),readActivity(db,user.id),refreshMusicCatalog(db)]);for(const r of results.slice(0,2))if(r.error)throw r.error;library=Object.fromEntries(results[0].data.map(r=>[r.title_id,{...r,director_cuts:(r.director_cuts||[]).map(hydrateMusicMoment)}]));events=results[1].data;}
  else{library=read('rewatch-demo-library',{});events=read('rewatch-demo-events',[]);}
 }
 export async function save(id,patch,{optimistic=false}={}){

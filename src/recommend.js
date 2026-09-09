@@ -9,9 +9,10 @@ const contexts=new WeakMap();
 const memoizeTitle=fn=>{const results=new Map();return movie=>{if(!results.has(movie.id))results.set(movie.id,fn(movie));return results.get(movie.id);};};
 function tasteContext(catalog,library,events){
  const signature=JSON.stringify(Object.entries(library).map(([id,e])=>[id,e.status,e.rating,e.saved,e.interested,e.feed_hidden,e.journal_removed,e.rewatch,e.rewatch_meter,e.director_cuts]));
+ const eventSignature=JSON.stringify(events.filter(e=>e.type==='recommendation_helpful'||e.type==='recommendation_skip'||e.type==='journal_update'&&e.context?.swipe_action||e.type==='recommendation'&&e.context?.placement==='browse'&&['browse_open','browse_search'].includes(e.context?.interaction)).map(e=>[e.id,e.type,e.title_id,e.created_at,e.context]));
  const old=contexts.get(catalog);
- if(old&&old.signature===signature&&old.events===events&&old.count===events.length)return old;
- const value={signature,events,count:events.length,learned:trainFeedbackModel(catalog,library,events),browseMatch:browseTaste(catalog,events),tasteMatch:contentTaste(catalog,library)};
+ if(old&&old.signature===signature&&old.eventSignature===eventSignature)return old;
+ const value={signature,eventSignature,learned:trainFeedbackModel(catalog,library,events),browseMatch:browseTaste(catalog,events),tasteMatch:contentTaste(catalog,library)};
  value.learned.score=memoizeTitle(value.learned.score);value.tasteMatch=memoizeTitle(value.tasteMatch);value.browseMatch=memoizeTitle(value.browseMatch);
  contexts.set(catalog,value);return value;
 }
