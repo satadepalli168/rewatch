@@ -92,3 +92,15 @@ export async function openStoryShare({movie,entry,catalog=[],theme='dark'}){
  dialog.querySelector('[data-copy-link]').onclick=()=>copy(storyLink(movie.id));
  download.onclick=()=>{if(!file||!objectUrl)return;const a=document.createElement('a');a.href=objectUrl;a.download=file.name;document.body.append(a);a.click();a.remove();status.textContent='Download started. Your image is ready to add to a story.';};update();
 }
+
+export function promptStoryShare({onShare}){
+ const dialog=document.createElement('dialog');dialog.className='review-saved-dialog';
+ dialog.setAttribute('aria-labelledby','review-saved-heading');
+ dialog.innerHTML='<button type="button" class="close" aria-label="Close sharing prompt">×</button><div class="eyebrow">REVIEW SAVED</div><h2 id="review-saved-heading">Make it a story?</h2><p class="muted">Your review is saved. Share it with your friends.</p><div class="dialog-secondary-actions"><button type="button" class="primary" data-share-saved>Share story</button><button type="button" data-later>Not now</button></div>';
+ document.body.append(dialog);dialog.showModal();
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+ dialog.querySelector('.close').onclick=()=>dialog.close();
+ dialog.querySelector('[data-later]').onclick=()=>dialog.close();
+ dialog.onclick=e=>{if(e.target===dialog)dialog.close();};
+ dialog.querySelector('[data-share-saved]').onclick=()=>{dialog.close();onShare();};
+}
