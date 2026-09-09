@@ -1,0 +1,11 @@
+// Backfill only empty genre arrays from TMDB; preserve curated genres.
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+const base=process.env.SUPABASE_URL,key=process.env.SUPABASE_SECRET_KEY,token=process.env.TMDB_READ_TOKEN;
+if(!token)throw Error('Missing server credentials');
+const headers={apikey:key,Authorization:`Bearer ${key}`,'Content-Type':'application/json'};
+async function request(url,options={}){for(let i=0;i<3;i++){try{const r=await fetch(url,{...options,signal:AbortSignal.timeout(15000)});if(r.ok)return r;if(r.status!==429&&r.status<500)throw Error(`HTTP ${r.status}`);}catch(e){if(i===2)throw e;}await new Promise(r=>setTimeout(r,1000*(i+1)));}throw Error('Request failed');}
+let rows=process.env.GENRE_INPUT?JSON.parse(await readFile(process.env.GENRE_INPUT,'utf8')):[];
+for(let offset=0;!process.env.GENRE_INPUT;offset+=1000){const r=await request(`${base}/rest/v1/titles?select=id,tmdb_id,kind,genres&deleted_at=is.null&genres=eq.{}&order=id&limit=1000&offset=${offset}`,{headers});const batch=await r.json();rows.push(...batch);if(batch.length<1000)break;}
+let cursor=0,checked=0;const repaired=[],unavailable=[],failed=[];
+await Promise.all(Array.from({length:6},async()=>{while(cursor<rows.length){const row=rows[cursor++];try{if(!row.tmdb_id||!['movie','tv'].includes(row.kind)){unavailable.push(row.id);continue;}const response=await request(`https://api.themoviedb.org/3/${row.kind}/${row.tmdb_id}?language=en-US`,{headers:{Authorization:`Bearer ${token}`}});const m=await response.json();const genres=[...new Set((m.genres||[]).map(g=>g.name).filter(Boolean))];if(!genres.length){unavailable.push(row.id);continue;}if(base&&key)await request(`${base}/rest/v1/titles?id=eq.${encodeURIComponent(row.id)}&genres=eq.{}`,{method:'PATCH',headers,body:JSON.stringify({genres})});repaired.push({id:row.id,genres});}catch{failed.push(row.id);}finally{checked++;if(checked%100===0)console.log(JSON.stringify({checked,repaired:repaired.length,unavailable:unavailable.length,failed:failed.length}));}}}));
+await mkdir('catalog-import',{recursive:true});await writeFile('catalog-import/genre-repair.json',JSON.stringify({repaired,unavailable,failed},null,2));console.log(JSON.stringify({checked,repaired:repaired.length,unavailable:unavailable.length,failed:failed.length}));
