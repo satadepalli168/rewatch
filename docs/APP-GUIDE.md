@@ -136,3 +136,11 @@ Access requests now expose Edit and Delete. Pending requests can be approved or 
 The reviewed first soundtrack batch is database/soundtrack-starter-import.sql: seven Apple catalog releases with 62 tracks, linked to six existing films. It was imported into Rewatch on 2026-09-08. Language refers to the soundtrack edition, which may include instrumental or multilingual tracks. Source artwork and listening URLs are retained.
 
 The hybrid ranking now adds a regularized per-user logistic model trained from explicit positive and negative outcomes. It trains locally from up to 400 distinct title examples; duplicate editions count once. Browsing affects ranking but is not treated as a training label. With only one outcome class or no feedback, content/history scoring remains the fallback. Model scores never override hard filters, permanent exclusions, or Swipe intake eligibility. This is a lightweight preference model, not a fine-tuned language model; no accuracy improvement has been measured on production users yet.
+
+
+## Weekly releases and recommendation controls
+Home shows a regional weekly calendar sourced from TMDB through `/api/releases`. It refreshes on demand with a one-hour cache. The API requires the server-only `TMDB_READ_TOKEN`; never include it in browser variables. Premiere, theatrical and digital dates are distinct. Digital may include rental/purchase and is not proof of subscription OTT release. Up to ten discovery pages are fetched; incomplete source lookups are reported. Previews without an eligible master title have no action. A verified regional premiere can unlock an existing title before its primary release date.
+
+Future-dated titles are excluded from recommendations and Browse. Past-year legacy records remain eligible without an exact date; undated current-year records are excluded. Want to watch adds a direct ranking boost and remains a content seed. Never want to watch excludes matching TMDB editions even when only one edition is in a filtered list. Recommendation-performance counts remain internal. Mobile navigation has a dedicated menu button, independent of pending recommendation actions.
+
+The recommendation guide is in `output/pdf/rewatch-recommendation-guide.pdf`.

@@ -4,7 +4,7 @@ import {rejectRecommendation} from '../src/recommendation-feedback.js';
 import {recommend} from '../src/recommend.js';
 import {collectionPicks} from '../src/collection-recommendations.js';
 const filters={genre:'Any genre',language:'Any language',kind:'all',mood:'Relaxed'};
-const catalog=[{id:'a',tmdb_id:1,kind:'movie',language:'English',genres:[],cast:[]},{id:'dub',tmdb_id:1,kind:'movie',language:'Hindi',genres:[],cast:[]},{id:'b',tmdb_id:2,kind:'movie',language:'English',genres:[],cast:[]}];
+const catalog=[{id:'a',tmdb_id:1,kind:'movie',year:2000,language:'English',genres:[],cast:[]},{id:'dub',tmdb_id:1,kind:'movie',year:2000,language:'Hindi',genres:[],cast:[]},{id:'b',tmdb_id:2,kind:'movie',year:2000,language:'English',genres:[],cast:[]}];
 test('rejection persists across reload, filters, elapsed time, and language editions',async()=>{
  let library={a:{saved:true},dub:{saved:true},b:{saved:true}};let event;
  await rejectRecommendation('a',{save:async(id,p)=>{library[id]={...library[id],...p}},track:async(type,id,context)=>{event={type,title_id:id,context}},context:{mood:'Relaxed'}});

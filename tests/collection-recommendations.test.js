@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {collectionItems,collectionPicks} from '../src/collection-recommendations.js';
 import {normalizeMoment} from '../src/taste.js';
 import handler from '../api/music.js';
-const catalog=['a','b','c','d'].map(id=>({id,title:id,genres:['Drama'],cast:[],language:'English',kind:'movie',moods:[],director:'Director'}));
+const catalog=['a','b','c','d'].map(id=>({id,title:id,genres:['Drama'],cast:[],language:'English',kind:'movie',year:2000,moods:[],director:'Director'}));
 test('only active journal entries appear in collection picks',()=>{
  const library={a:{saved:true},b:{saved:true},c:{saved:true,journal_removed:true}};
  assert.deepEqual(collectionItems(catalog,library).map(m=>m.id),['a','b']);
@@ -39,4 +39,4 @@ test('removed music disappears and blocked music never enters picks',()=>{
  assert.deepEqual(collectionPicks(catalog,library,{type:'songs'}).map(m=>m.title),['Listen']);
 });
 
-test('movie and show collection tabs keep their respective media types',()=>{const c=[{id:'m',kind:'movie'},{id:'s',kind:'tv'}],l={m:{status:'watched'},s:{status:'watchlist'}};assert.deepEqual(collectionItems(c,l,'movies').map(m=>m.id),['m']);assert.deepEqual(collectionItems(c,l,'shows').map(m=>m.id),['s']);});
+test('movie and show collection tabs keep their respective media types',()=>{const c=[{id:'m',kind:'movie',year:2000},{id:'s',kind:'tv'}],l={m:{status:'watched'},s:{status:'watchlist'}};assert.deepEqual(collectionItems(c,l,'movies').map(m=>m.id),['m']);assert.deepEqual(collectionItems(c,l,'shows').map(m=>m.id),['s']);});

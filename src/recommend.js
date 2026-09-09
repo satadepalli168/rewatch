@@ -1,3 +1,4 @@
+import {isReleased} from './release-eligibility.js';
 import {trainFeedbackModel} from './feedback-model.js';
 import {browseTaste} from './browse-taste.js';
 import {hiddenTitleKeys,titleKey,feedbackTaste} from './recommendation-feedback.js';
@@ -8,15 +9,16 @@ export function recommend(catalog, filters, library={}, events=[], excluded=[], 
  const learned=trainFeedbackModel(tasteCatalog,library,events);
  const browseMatch=browseTaste(tasteCatalog,events);
  const helpful=new Map(),skipped=new Map();for(const e of events){const counts=e.type==='recommendation_helpful'?helpful:e.type==='recommendation_skip'?skipped:null;if(counts)counts.set(e.title_id,(counts.get(e.title_id)||0)+1);}
- const hidden=hiddenTitleKeys(catalog,library);
+ const hidden=hiddenTitleKeys(tasteCatalog,library);
  const feedbackMatch=feedbackTaste(tasteCatalog,events,filters,library);
  const tasteMatch=contentTaste(tasteCatalog,library);
  const favoriteFilms=tasteCatalog.map(movie=>({movie,moments:(library[movie.id]?.director_cuts||[]).filter(c=>c.starred&&!c.removed&&!c.do_not_recommend&&!c.catalog_unavailable)})).filter(f=>f.moments.length&&!library[f.movie.id]?.journal_removed&&!library[f.movie.id]?.feed_hidden&&library[f.movie.id]?.status!=='never');
- return catalog.filter(m=>!hidden.has(titleKey(m))&&availableOn(m,filters.service,filters.region)&&!excluded.includes(m.id)&&feedEligible(library[m.id],now)&&library[m.id]?.rewatch_meter!==1).filter(m=>(filters.genre==='Any genre'||m.genres.includes(filters.genre))&&(filters.language==='Any language'||m.language===filters.language)&&(filters.kind==='all'||m.kind===filters.kind)&&(!filters.time||m.runtime!=null&&m.runtime<=Number(filters.time))).map(m=>{
+ return catalog.filter(m=>isReleased(m,new Date(now))&&!hidden.has(titleKey(m))&&availableOn(m,filters.service,filters.region)&&!excluded.includes(m.id)&&feedEligible(library[m.id],now)&&library[m.id]?.rewatch_meter!==1).filter(m=>(filters.genre==='Any genre'||m.genres.includes(filters.genre))&&(filters.language==='Any language'||m.language===filters.language)&&(filters.kind==='all'||m.kind===filters.kind)&&(!filters.time||m.runtime!=null&&m.runtime<=Number(filters.time))).map(m=>{
   const reasons=[];let score=feedbackMatch(m);const learnedScore=learned.score(m);score+=learnedScore;if(learnedScore>1)reasons.push('Matches patterns learned from your feedback');const browsing=browseMatch(m);if(browsing){score+=browsing;reasons.push('Matches films you explored in Browse');}if(score>0)reasons.push('Similar to suggestions you marked right');
   if(m.moods?.includes(filters.mood)){score+=5;reasons.push(`Fits your ${filters.mood.toLowerCase()} mood`);}
   const match=tasteMatch(m);
   if(match){score+=match.score;reasons.unshift(match.reason);}
+  if(library[m.id]?.status==='watchlist'&&!library[m.id]?.journal_removed){score+=3;reasons.unshift('On your Want to watch list');}
   const meter=library[m.id]?.rewatch_meter;
   if(meter){score+={2:-5,3:0,4:3,5:5}[meter]||0;if(meter>=4)reasons.unshift(meter===5?'Saved in your personal gallery':'You said you’d watch this again');}
   else if(library[m.id]?.rewatch){score+=2;reasons.push('One of your rewatch favorites');}

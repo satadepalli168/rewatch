@@ -12,7 +12,7 @@ test('unsafe or credential-bearing URLs rejected',()=>{for(const url of ['javasc
 test('moment validation trims inputs and normalizes tags',()=>{const c=normalizeMoment({title:' Song ',type:'Song',tags:'Romantic, romantic, Music',starred:true},'id');assert.equal(c.title,'Song');assert.deepEqual(c.tags,['romantic','music']);assert.throws(()=>normalizeMoment({title:'',type:'Song'},'id'));});
 
 test('albums influence film picks and removed or blocked music cannot',()=>{
- const films=[{id:'a',title:'A',genres:['Drama'],moods:[],cast:[],kind:'movie'},{id:'b',title:'B',genres:['Action'],moods:[],cast:[],kind:'movie'}];
+ const films=[{id:'a',title:'A',genres:['Drama'],moods:[],cast:[],kind:'movie',year:2000},{id:'b',title:'B',genres:['Action'],moods:[],cast:[],kind:'movie',year:2000}];
  const album={type:'Album',title:'Soundtrack',creator:'Composer',starred:true,tags:[]};
  const history={a:{director_cuts:[album]},b:{director_cuts:[{type:'Song',creator:'Composer',tags:[]}]}};
  const pick=library=>recommend(films,filters,library).find(m=>m.id==='b');assert.ok(pick(history).score>pick({}).score);assert.match(pick(history).reasons[0],/Composer/);

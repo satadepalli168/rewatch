@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {contentTaste} from '../src/content-similarity.js';
 import {recommend} from '../src/recommend.js';
-const movie=(id,extra={})=>({id,title:id,kind:'movie',language:'English',runtime:100,genres:['Drama'],cast:[],moods:[],...extra});
+const movie=(id,extra={})=>({id,title:id,kind:'movie',year:2000,language:'English',runtime:100,genres:['Drama'],cast:[],moods:[],...extra});
 const catalog=[movie('favorite',{director:'Jane Smith',cast:['Alex Stone']}),movie('director',{director:'Jane Smith'}),movie('actor',{cast:['Alex Stone']}),movie('genre'),movie('unrelated',{genres:['Horror'],cast:['Alex Jones']})];
 const filters={genre:'Any genre',language:'Any language',kind:'all',mood:'Relaxed',company:'Alone'};
 test('cast and director matches outrank broad genre overlap and explain their source',()=>{
@@ -50,7 +50,7 @@ test('recommendation ranking uses similarity without changing a cold-start feed'
 });
 
 test('Interested shapes recommendations before any rating, but a low rating overrides it',()=>{
- const movies=[{id:'a',title:'Interested film',kind:'movie',genres:['Action'],cast:['Actor A'],director:'Director A'},{id:'b',title:'Related film',kind:'movie',genres:['Action'],cast:['Actor A'],director:'Director A'}];
+ const movies=[{id:'a',title:'Interested film',kind:'movie',year:2000,genres:['Action'],cast:['Actor A'],director:'Director A'},{id:'b',title:'Related film',kind:'movie',year:2000,genres:['Action'],cast:['Actor A'],director:'Director A'}];
  const match=contentTaste(movies,{a:{interested:true}})(movies[1]);
  assert.ok(match.score>0);assert.match(match.reason,/interested in/);
  assert.equal(contentTaste(movies,{a:{interested:true,rating:1}})(movies[1]),null);
