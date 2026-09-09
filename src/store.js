@@ -34,6 +34,6 @@ export async function track(type,id,context={}){if(user&&!access.allowed)throw n
 export async function login(){
  if(!db)throw new Error('Google sign-in will be available once the new Supabase project is connected.');
  sessionStorage.setItem('rewatch-signing-in','1');
- const overlay=document.createElement('div');overlay.className='auth-loading';overlay.setAttribute('role','status');overlay.setAttribute('aria-live','polite');overlay.innerHTML='<span class="auth-spinner" aria-hidden="true"></span><h1>Signing into Rewatch…</h1><p>Getting your cinema ready.</p>';document.body.append(overlay);
+ const overlay=document.createElement('div');overlay.className='auth-loading';overlay.setAttribute('role','status');overlay.setAttribute('aria-live','polite');overlay.innerHTML='<span class="rewatch-loader" aria-hidden="true"><img src="/favicon.svg" width="80" height="80" alt=""></span><h1>Signing into Rewatch…</h1><p>Getting your cinema ready.</p>';document.body.append(overlay);
  try{const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin,queryParams:{prompt:'select_account'}}});if(error)throw error;}catch(error){sessionStorage.removeItem('rewatch-signing-in');overlay.remove();throw error;}
 }
