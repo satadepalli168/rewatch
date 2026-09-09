@@ -6,7 +6,7 @@ export async function refreshMusicCatalog(db){
 export function hydrateMusicMoment(moment){
  if(!moment.master_music_id)return moment;
  const record=musicCatalog.find(m=>m.id===moment.master_music_id);
- return record?{...moment,title:record.title,creator:record.creator,url:record.url,language:record.language,poster:record.poster,album_id:record.album_id,catalog_unavailable:false}:{...moment,title:'Unavailable music',creator:'',url:'',catalog_unavailable:true};
+ return record?{...moment,title:record.title,creator:record.creator,url:record.youtube_url||record.url,language:record.language,poster:record.poster,album_id:record.album_id,catalog_unavailable:false}:{...moment,title:'Unavailable music',creator:'',url:'',catalog_unavailable:true};
 }
 export async function persistMusicMoments(db,moments,language='Unknown'){
  const result=[];

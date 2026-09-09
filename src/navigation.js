@@ -1,4 +1,4 @@
-const legacyRoute=/^#(?:home|login|browse|swipe|library|rewatch|journal|saved|journal-removed|hidden|storyboard|cuts|profile|insights|community|admin|support|film|review|review-search|collection-recommend)(?:[/?]|$)/;
+const legacyRoute=/^#(?:home|login|music|browse|swipe|library|rewatch|journal|saved|journal-removed|hidden|storyboard|cuts|profile|insights|community|admin|support|film|review|review-search|collection-recommend)(?:[/?]|$)/;
 export function cleanRoute(value){
  if(!value||value==='#')return '/home';
  if(value.startsWith('/#'))value=value.slice(1);
