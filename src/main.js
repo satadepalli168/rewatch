@@ -1,3 +1,5 @@
+import {bindVideoPlayback} from './title-videos.js';
+bindVideoPlayback();
 import {ensureProfileSetup} from './profile-onboarding.js';
 import {matchesTitleKind} from './title-category.js';
 import {sortReleaseRows} from './release-sort.js';

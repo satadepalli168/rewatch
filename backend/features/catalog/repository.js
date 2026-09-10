@@ -1,5 +1,5 @@
 // Keyset pagination avoids expensive exact counts and growing OFFSET scans.
-const columns='id,tmdb_id,imdb_id,imdb_rating,imdb_votes,trailer_url,push_to_announcement,weekly_featured,review_enabled,premiere_date,visibility,title,release_date,year,kind,language,original_language,edition_type,edition_source,audio_languages,spoken_languages,runtime,genres,moods,director,cast,poster,backdrop,overview,source_url,providers,deleted_at';
+const columns='id,tmdb_id,imdb_id,imdb_rating,imdb_votes,videos,trailer_url,push_to_announcement,weekly_featured,review_enabled,premiere_date,visibility,title,release_date,year,kind,language,original_language,edition_type,edition_source,audio_languages,spoken_languages,runtime,genres,moods,director,cast,poster,backdrop,overview,source_url,providers,deleted_at';
 export async function loadTitleCatalog(db){
  const rows=[];let cursor=null;
  for(;;){
