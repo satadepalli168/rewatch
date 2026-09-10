@@ -1,3 +1,4 @@
+import {readDeviceCache,writeDeviceCache} from './device-cache.js';
 import {fetchWithTimeout} from './network.js';
 import {commitOptimistic} from './optimistic-save.js';
 import {refreshMusicCatalog,hydrateMusicMoment,persistMusicMoments} from '../backend/features/music/catalog.js';
@@ -18,18 +19,27 @@ export let library={}; export let events=[];
 function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}}
 export async function initialize(){
  if(db){const {data,error}=await db.auth.getSession();if(error)throw error;user=data.session?.user||null;}
- if(user){await refreshAccess();if(!access.allowed)return;const results=await Promise.all([readLibrary(db,user.id),readActivity(db,user.id),refreshMusicCatalog(db)]);for(const r of results.slice(0,2))if(r.error)throw r.error;library=Object.fromEntries(results[0].data.map(r=>[r.title_id,{...r,director_cuts:(r.director_cuts||[]).map(hydrateMusicMoment)}]));events=results[1].data;}
+ if(user){await refreshAccess();if(!access.allowed)return;
+ const account=user.id;const cached=await readDeviceCache(account,'library');
+ const result=await readLibrary(db,account);
+ if(result.error){if(!cached)throw result.error;library=cached;window.dispatchEvent(new CustomEvent('rewatch-load-warning',{detail:'Showing your cached collection. Refresh will retry syncing.'}));}
+ else{library=Object.fromEntries(result.data.map(r=>[r.title_id,r]));void writeDeviceCache(account,'library',library);}
+ const [activity,music]=await Promise.allSettled([readActivity(db,account),refreshMusicCatalog(db,{userId:account,useCache:true})]);
+ events=activity.status==='fulfilled'&&!activity.value.error?activity.value.data:[];
+ if(music.status==='fulfilled')for(const entry of Object.values(library))entry.director_cuts=(entry.director_cuts||[]).map(hydrateMusicMoment);
+ }
  else{library=read('rewatch-demo-library',{});events=read('rewatch-demo-events',[]);}
 }
 export async function save(id,patch,{optimistic=false}={}){
  if(user&&!access.allowed)throw new Error('This Google account does not have access.');
  if(Object.hasOwn(patch,'storyboard'))patch={...patch,storyboard:normalizeStoryboard(patch.storyboard)};
  const value={...applyTastePatch(library[id]||{},patch),title_id:id};
- return commitOptimistic({state:library,id,value,optimistic,persist:async()=>{
+ const stored=await commitOptimistic({state:library,id,value,optimistic,persist:async()=>{
   if(user){const persisted={...value,director_cuts:await persistMusicMoments(db,value.director_cuts||[])};const {error}=await writeLibrary(db,user.id,persisted);if(error)throw error;value.director_cuts=persisted.director_cuts;}
   else localStorage.setItem('rewatch-demo-library',JSON.stringify({...library,[id]:value}));
   return {...value,director_cuts:(value.director_cuts||[]).map(hydrateMusicMoment)};
  }});
+ if(user)void writeDeviceCache(user.id,'library',library);return stored;
 }
 export async function track(type,id,context={}){if(user&&!access.allowed)throw new Error('This Google account does not have access.');const event={id:crypto.randomUUID(),type,title_id:id,context,created_at:new Date().toISOString()};if(user){const {error}=await writeActivity(db,user.id,event);if(error)throw error;}else localStorage.setItem('rewatch-demo-events',JSON.stringify([...events,event]));events.push(event);}
 export async function login(){

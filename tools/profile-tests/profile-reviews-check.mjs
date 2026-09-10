@@ -1,0 +1,15 @@
+import {PGlite} from '@electric-sql/pglite';import {readFile} from 'node:fs/promises';import assert from 'node:assert/strict';
+const db=new PGlite();await db.exec(`create role anon;create role authenticated;create schema private;grant usage on schema private to anon,authenticated;
+create table public.titles(id text,deleted_at timestamptz,visibility text);
+create table public.member_profiles(user_id uuid,display_name text,username text,public_profile boolean,share_reviews boolean,share_ratings boolean);
+create table public.library(user_id uuid,title_id text,review text,rating numeric,rewatch_meter int,journal_removed boolean);
+insert into titles values('film',null,'public');insert into member_profiles values('00000000-0000-0000-0000-000000000001','Member','member',false,false,false);
+insert into library values('00000000-0000-0000-0000-000000000001','film','My review',5,4,false);`);
+await db.exec(await readFile(process.argv[2],'utf8'));
+const reviews=async()=>{await db.exec('set role anon');const r=await db.query("select public.list_title_member_reviews('film') as reviews");await db.exec('reset role');return r.rows[0].reviews;};
+assert.equal((await reviews()).length,0);await db.exec('update member_profiles set share_reviews=true');let rows=await reviews();assert.equal(rows.length,1);assert.equal(rows[0].rating,null);assert.equal(rows[0].author_username,null);
+await db.exec('update member_profiles set share_ratings=true,public_profile=true');rows=await reviews();assert.equal(rows[0].rating,5);assert.equal(rows[0].author_username,'member');
+await db.exec('update member_profiles set share_reviews=false');assert.equal((await reviews()).length,0);
+await db.exec('update member_profiles set share_reviews=true;update library set journal_removed=true');assert.equal((await reviews()).length,0);
+await db.exec("update library set journal_removed=false;update titles set visibility='private'");assert.equal((await reviews()).length,0);
+console.log('Profile review privacy checks passed');await db.close();

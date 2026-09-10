@@ -41,9 +41,10 @@ test('other editions do not create a self-match; scores stay bounded across many
  assert.equal(contentTaste(films,many)(films.at(-1)).score,contentTaste(films,{'liked-0':{rating:5}})(films.at(-1)).score);
  assert.ok(contentTaste(films,many)(films.at(-1)).score<=6);
 });
-test('recommendation ranking uses similarity without changing a cold-start feed',()=>{
+test('recommendation ranking uses similarity with bounded cold-start mood scores',()=>{
  const cold=recommend(catalog,filters);
- assert.ok(cold.every(m=>m.score===0));
+ assert.equal(cold.length,catalog.length);
+ assert.ok(cold.every(m=>Number.isFinite(m.score)&&m.score>=0&&m.score<=100));
  const warm=recommend(catalog,filters,{favorite:{rating:5}});
  assert.ok(warm.findIndex(m=>m.id==='director')<warm.findIndex(m=>m.id==='genre'));
  assert.match(warm.find(m=>m.id==='actor').reasons[0],/Shares cast/);

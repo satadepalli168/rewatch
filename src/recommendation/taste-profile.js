@@ -1,0 +1,16 @@
+import {clamp} from './config.js';
+export function buildTasteProfile(catalog,library){
+ const maps={genres:new Map(),languages:new Map(),actors:new Map(),directors:new Map(),kinds:new Map()};let examples=0,runtime=0,runtimeWeight=0,rewatches=0;
+ const add=(map,key,w)=>{if(key)map.set(key,(map.get(key)||0)+w);};
+ for(const m of catalog){const e=library[m.id];if(!e||e.journal_removed)continue;const w=e.status==='never'||e.feed_hidden?-4:e.rating!=null?(e.rating-3)*2:e.rewatch_meter>=4||e.rewatch?3:e.interested?1.5:e.saved||e.status==='watchlist'?1:0;if(!w)continue;examples++;
+ for(const g of m.genres||[])add(maps.genres,g,w);add(maps.languages,m.language,w);add(maps.directors,m.director,w);add(maps.kinds,m.kind,w);for(const a of (m.cast||[]).slice(0,8))add(maps.actors,a,w);
+ if(w>0&&m.runtime){runtime+=m.runtime*w;runtimeWeight+=w;}if(e.rewatch||e.rewatch_meter>=4)rewatches++;
+ }
+ const scales=new Map(Object.values(maps).map(map=>[map,Math.max(4,...[...map.values()].map(Math.abs))]));
+ const affinity=(map,keys)=>{const max=scales.get(map);return keys.length?keys.reduce((n,k)=>n+(map.get(k)||0)/max,0)/keys.length:0;};
+ return {examples,averagePreferredRuntime:runtimeWeight?runtime/runtimeWeight:null,familiarityPreference:examples?rewatches/examples:0,
+ genreWeights:maps.genres,languageWeights:maps.languages,favoriteActors:maps.actors,favoriteDirectors:maps.directors,
+ genreAffinity:m=>affinity(maps.genres,m.genres||[]),
+ affinity:m=>clamp(.5+affinity(maps.genres,m.genres||[])*.3+affinity(maps.languages,[m.language])*.15+affinity(maps.directors,[m.director])*.2+affinity(maps.actors,(m.cast||[]).slice(0,8))*.2)
+ };
+}

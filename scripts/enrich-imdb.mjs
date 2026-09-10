@@ -1,0 +1,12 @@
+import {readFile,writeFile,appendFile,mkdir} from 'node:fs/promises';
+import {gunzipSync} from 'node:zlib';
+const token=process.env.TMDB_READ_TOKEN;if(!token)throw Error('TMDB token missing');
+const base='catalog-import/imdb';await mkdir(base,{recursive:true});
+const pairs=JSON.parse(await readFile('/tmp/rewatch-imdb-pairs.json','utf8'));
+const ratings=new Map(gunzipSync(await readFile(base+'/title.ratings.tsv.gz')).toString().trim().split('\n').slice(1).map(line=>{const [id,rating,votes]=line.split('\t');return [id,{rating:Number(rating),votes:Number(votes)}];}));
+const completed=new Map();try{for(const line of (await readFile(base+'/resolved.ndjson','utf8')).trim().split('\n')){const row=JSON.parse(line);completed.set(row.kind+':'+row.tmdb_id,row);}}catch{}
+const pending=pairs.filter(([kind,id])=>!completed.has(kind+':'+id));let cursor=0,nextSlot=0,done=0,errors=0;
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function request(kind,id){for(let attempt=0;attempt<5;attempt++){const slot=Math.max(Date.now(),nextSlot);nextSlot=slot+30;await sleep(Math.max(0,slot-Date.now()));try{const response=await fetch(`https://api.themoviedb.org/3/${kind}/${id}?append_to_response=external_ids`,{headers:{Authorization:`Bearer ${token}`},signal:AbortSignal.timeout(20000)});if(response.status===404)return {missing:true};if(response.status===429){await sleep(Math.max(2000,Number(response.headers.get('retry-after')||2)*1000));continue;}if(response.ok)return await response.json();}catch{}await sleep(1000*(attempt+1));}throw Error('Provider unavailable');}
+await Promise.all(Array.from({length:16},async()=>{while(cursor<pending.length){const [kind,id]=pending[cursor++];try{const m=await request(kind,id),imdb=m.imdb_id||m.external_ids?.imdb_id||null,match=ratings.get(imdb);const row={kind,tmdb_id:id,imdb_id:/^tt\d+$/.test(imdb||'')?imdb:null,imdb_rating:match?.rating??null,imdb_votes:match?.votes??null,release_date:m.release_date||m.first_air_date||null,missing:!!m.missing};await appendFile(base+'/resolved.ndjson',JSON.stringify(row)+'\n');completed.set(kind+':'+id,row);}catch{errors++;}done++;if(done%1000===0)console.log(JSON.stringify({completed:completed.size,total:pairs.length,failed:errors}));}}));
+await writeFile(base+'/summary.json',JSON.stringify({completed:completed.size,total:pairs.length,errors,ratings:[...completed.values()].filter(r=>r.imdb_rating!=null).length},null,2));console.log(await readFile(base+'/summary.json','utf8'));

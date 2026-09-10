@@ -1,10 +1,22 @@
-// Fetch bounded pages concurrently; avoid unused video payloads in the main feed.
-const columns='id,tmdb_id,visibility,title,release_date,year,kind,language,original_language,edition_type,edition_source,audio_languages,spoken_languages,runtime,genres,moods,director,cast,poster,backdrop,overview,source_url,providers,deleted_at';
+// Keyset pagination avoids expensive exact counts and growing OFFSET scans.
+const columns='id,tmdb_id,imdb_id,imdb_rating,imdb_votes,trailer_url,push_to_announcement,weekly_featured,review_enabled,premiere_date,visibility,title,release_date,year,kind,language,original_language,edition_type,edition_source,audio_languages,spoken_languages,runtime,genres,moods,director,cast,poster,backdrop,overview,source_url,providers,deleted_at';
 export async function loadTitleCatalog(db){
- const page=async offset=>{const result=await db.from('titles').select(columns,offset===0?{count:'exact'}:{}).is('deleted_at',null).eq('visibility','public').order('id').range(offset,offset+999);if(result.error)throw result.error;return result;};
- const first=await page(0),rows=[...first.data];
- if(Number.isInteger(first.count)){
-  for(let offset=1000;offset<first.count;offset+=6000){const pages=await Promise.all([offset,offset+1000,offset+2000,offset+3000,offset+4000,offset+5000].filter(n=>n<first.count).map(page));for(const result of pages)rows.push(...result.data);}
- }else if(first.data.length===1000){for(let offset=1000;;offset+=1000){const result=await page(offset);rows.push(...result.data);if(result.data.length<1000)break;}}
+ const rows=[];let cursor=null;
+ for(;;){
+  let query=db.from('titles').select(columns).is('deleted_at',null).eq('visibility','public').order('id').limit(1000);
+  if(cursor!==null)query=query.gt('id',cursor);
+  const {data,error}=await query;
+  if(error)throw error;
+  rows.push(...data);
+  if(data.length<1000)break;
+  const next=data.at(-1).id;
+  if(next===cursor)throw new Error('Catalog pagination did not advance. Please retry.');
+  cursor=next;
+ }
  return [...new Map(rows.map(row=>[row.id,row])).values()];
 }
+
+export async function loadSavedTitles(db,ids){
+ const rows=[];for(let offset=0;offset<ids.length;offset+=100){const {data,error}=await db.from('titles').select(columns).in('id',ids.slice(offset,offset+100)).is('deleted_at',null).eq('visibility','public');if(error)throw error;rows.push(...data);}return rows;
+}
+export async function loadTitleById(db,id){const {data,error}=await db.from('titles').select(columns).eq('id',id).is('deleted_at',null).eq('visibility','public').maybeSingle();if(error)throw error;return data;}

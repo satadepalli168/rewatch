@@ -1,3 +1,6 @@
+import {matchesTitleKind} from './title-category.js';
+import {buildTasteProfile} from './recommendation/taste-profile.js';
+import {scoreComponents,diversify} from './recommendation/scoring.js';
 import {recentRecommendationKeys} from './recommendation-freshness.js';
 import {isReleased} from './release-eligibility.js';
 import {trainFeedbackModel} from './feedback-model.js';
@@ -13,18 +16,18 @@ function tasteContext(catalog,library,events){
  const eventSignature=JSON.stringify(events.filter(e=>e.type==='recommendation_helpful'||e.type==='recommendation_skip'||e.type==='journal_update'&&e.context?.swipe_action||e.type==='recommendation'&&e.context?.placement==='browse'&&['browse_open','browse_search'].includes(e.context?.interaction)).map(e=>[e.id,e.type,e.title_id,e.created_at,e.context]));
  const old=contexts.get(catalog);
  if(old&&old.signature===signature&&old.eventSignature===eventSignature)return old;
- const value={signature,eventSignature,learned:trainFeedbackModel(catalog,library,events),browseMatch:browseTaste(catalog,events),tasteMatch:contentTaste(catalog,library)};
+ const value={signature,eventSignature,taste:buildTasteProfile(catalog,library),learned:trainFeedbackModel(catalog,library,events),browseMatch:browseTaste(catalog,events),tasteMatch:contentTaste(catalog,library)};
  value.learned.score=memoizeTitle(value.learned.score);value.tasteMatch=memoizeTitle(value.tasteMatch);value.browseMatch=memoizeTitle(value.browseMatch);
  contexts.set(catalog,value);return value;
 }
 export function recommend(catalog, filters, library={}, events=[], excluded=[], now=Date.now(),tasteCatalog=catalog) {
- const {learned,browseMatch,tasteMatch}=tasteContext(tasteCatalog,library,events);
+ const {learned,browseMatch,tasteMatch,taste}=tasteContext(tasteCatalog,library,events);
  const helpful=new Map(),skipped=new Map();for(const e of events){const counts=e.type==='recommendation_helpful'?helpful:e.type==='recommendation_skip'?skipped:null;if(counts)counts.set(e.title_id,(counts.get(e.title_id)||0)+1);}
  const hidden=hiddenTitleKeys(tasteCatalog,library),recent=recentRecommendationKeys(tasteCatalog,events,now);
  const feedbackMatch=feedbackTaste(tasteCatalog,events,filters,library);
  const favoriteFilms=tasteCatalog.map(movie=>({movie,moments:(library[movie.id]?.director_cuts||[]).filter(c=>c.starred&&!c.removed&&!c.do_not_recommend&&!c.catalog_unavailable)})).filter(f=>f.moments.length&&!library[f.movie.id]?.journal_removed&&!library[f.movie.id]?.feed_hidden&&library[f.movie.id]?.status!=='never');
- return catalog.filter(m=>isReleased(m,new Date(now))&&!hidden.has(titleKey(m))&&availableOn(m,filters.service,filters.region)&&!excluded.includes(m.id)&&feedEligible(library[m.id],now)&&library[m.id]?.rewatch_meter!==1).filter(m=>(filters.genre==='Any genre'||m.genres.includes(filters.genre))&&(filters.language==='Any language'||m.language===filters.language)&&(filters.kind==='all'||m.kind===filters.kind)&&(!filters.time||m.runtime!=null&&m.runtime<=Number(filters.time))).map(m=>{
-  const reasons=[];let score=feedbackMatch(m);const learnedScore=learned.score(m);score+=learnedScore;if(learnedScore>1)reasons.push('Matches patterns learned from your feedback');const browsing=browseMatch(m);if(browsing){score+=browsing;reasons.push('Matches films you explored in Browse');}if(score>0)reasons.push('Similar to suggestions you marked right');
+ const ranked=catalog.filter(m=>isReleased(m,new Date(now))&&!hidden.has(titleKey(m))&&availableOn(m,filters.service,filters.region)&&!excluded.includes(m.id)&&feedEligible(library[m.id],now)&&library[m.id]?.rewatch_meter!==1&&!(library[m.id]?.rating!=null&&library[m.id].rating<=2.5)).filter(m=>(filters.genre==='Any genre'||m.genres.includes(filters.genre))&&(filters.language==='Any language'||m.language===filters.language)&&matchesTitleKind(m,filters.kind)&&(!filters.time||m.runtime!=null&&m.runtime<=Number(filters.time))).map(m=>{
+  const reasons=[];const feedbackScore=feedbackMatch(m);let score=feedbackScore;const learnedScore=learned.score(m);score+=learnedScore;if(learnedScore>1)reasons.push('Matches patterns learned from your feedback');const browsing=browseMatch(m);if(browsing){score+=browsing;reasons.push('Matches films you explored in Browse');}if(feedbackScore>0)reasons.push('Similar to suggestions you marked right');
   if(m.moods?.includes(filters.mood)){score+=5;reasons.push(`Fits your ${filters.mood.toLowerCase()} mood`);}
   const match=tasteMatch(m);
   if(match){score+=match.score;reasons.unshift(match.reason);}
@@ -52,6 +55,8 @@ export function recommend(catalog, filters, library={}, events=[], excluded=[], 
   score+=(helpful.get(m.id)||0);
   score-=(skipped.get(m.id)||0)*3;
   if(library[m.id]?.saved&&!library[m.id]?.journal_removed){score+=4;reasons.unshift('From your journal');}
-  return {...m,score,reasons:reasons.length?reasons:['A discovery from your selected filters']};
- }).sort((a,b)=>{const saved=m=>{const e=library[m.id]||{};return !e.journal_removed&&!!(e.saved||e.status||e.rewatch||e.rating);};return Number(recent.has(titleKey(a)))-Number(recent.has(titleKey(b)))||Number(saved(b))-Number(saved(a))||b.score-a.score;});
+  const result=scoreComponents(m,{filters,entry:library[m.id],taste,existingScore:score,recent:recent.has(titleKey(m)),now});
+  const explanation=[...reasons,...result.reasons].filter((r,i,a)=>a.indexOf(r)===i).slice(0,2);return {...m,score:result.score,reasons:explanation.length?explanation:['A discovery from your selected filters'],recommendationConfidence:result.confidence,...(import.meta.env?.DEV?{recommendationDebug:result.components}:{})};
+ }).sort((a,b)=>{return Number(recent.has(titleKey(a)))-Number(recent.has(titleKey(b)))||b.score-a.score;});
+ const fresh=ranked.filter(m=>!recent.has(titleKey(m))),seen=ranked.filter(m=>recent.has(titleKey(m)));return [...diversify(fresh,filters),...diversify(seen,filters)];
 }
