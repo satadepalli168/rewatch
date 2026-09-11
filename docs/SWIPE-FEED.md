@@ -8,6 +8,6 @@ The swipe catalog includes movies from 2000 onwards in Telugu, Hindi, English, T
 - Saving is independent of the watched status and rewatch meter. Saving a hidden title keeps it hidden until explicitly restored.
 - Search covers every active title loaded from the database, independent of the current swipe filters. Search results and title details let members save and remove titles anytime.
 
-Preferences live in the existing owner-protected `library` rows (`saved`, `feed_hidden`, `recommend_after`). Apply `database/swipe-preferences.sql` after the existing schema migrations on a new project. Existing membership and ownership policies remain in force. Library rows are loaded in pages so preferences are not lost after the first 1,000 titles.
+Preferences live in the existing owner-protected `library` rows (`saved`, `feed_hidden`, `recommend_after`, `interested`). Interested and not-interested swipes are also appended to `public.swipe_queue` in order (`enqueue_swipe_choice` / `next_swipe_queue`) so recommendation intake can read a simple FIFO of taste signals. Apply `database/swipe-preferences.sql` and `database/swipe-queue.sql` after the existing schema migrations on a new project. Existing membership and ownership policies remain in force. Library rows are loaded in pages so preferences are not lost after the first 1,000 titles.
 
 Tests cover hide/restore, cooldown boundaries, saved preference ranking, exhausted feeds, and the five-language/year eligibility filter.

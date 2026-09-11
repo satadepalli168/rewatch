@@ -3,8 +3,8 @@ import {fetchWithTimeout} from './network.js';
 import {commitOptimistic} from './optimistic-save.js';
 import {refreshMusicCatalog,hydrateMusicMoment,persistMusicMoments} from '../backend/features/music/catalog.js';
 import {readAccess,updateEnrollment} from '../backend/features/auth/repository.js';
-import {readLibrary,writeLibrary} from '../backend/features/library/repository.js';
-import {readActivity,writeActivity} from '../backend/features/activity/repository.js';
+import {readLibrary,writeLibrary,enqueueSwipeChoice} from '../backend/features/library/repository.js';
+import {swipeQueueAction} from './feed.js';import {readActivity,writeActivity} from '../backend/features/activity/repository.js';
 import {normalizeStoryboard} from './storyboard-data.js';
 import {applyTastePatch} from './taste.js';
 import {createClient} from '@supabase/supabase-js';
@@ -30,13 +30,14 @@ export async function initialize(){
  }
  else{library=read('rewatch-demo-library',{});events=read('rewatch-demo-events',[]);}
 }
-export async function save(id,patch,{optimistic=false}={}){
+export async function save(id,patch,{optimistic=false,swipeAction=null}={}){
  if(user&&!access.allowed)throw new Error('This Google account does not have access.');
  if(Object.hasOwn(patch,'storyboard'))patch={...patch,storyboard:normalizeStoryboard(patch.storyboard)};
  const value={...applyTastePatch(library[id]||{},patch),title_id:id};
+ const queueAction=swipeQueueAction(swipeAction);
  const stored=await commitOptimistic({state:library,id,value,optimistic,persist:async()=>{
-  if(user){const persisted={...value,director_cuts:await persistMusicMoments(db,value.director_cuts||[])};const {error}=await writeLibrary(db,user.id,persisted);if(error)throw error;value.director_cuts=persisted.director_cuts;}
-  else localStorage.setItem('rewatch-demo-library',JSON.stringify({...library,[id]:value}));
+  if(user){const persisted={...value,director_cuts:await persistMusicMoments(db,value.director_cuts||[])};const {error}=await writeLibrary(db,user.id,persisted);if(error)throw error;if(queueAction){const queued=await enqueueSwipeChoice(db,id,queueAction);if(queued.error&&!/enqueue_swipe_choice|schema cache|Could not find the function/i.test(queued.error.message||''))throw queued.error;}value.director_cuts=persisted.director_cuts;}
+  else{localStorage.setItem('rewatch-demo-library',JSON.stringify({...library,[id]:value}));if(queueAction){const key='rewatch-demo-swipe-queue';const queue=JSON.parse(localStorage.getItem(key)||'[]');queue.push({id:crypto.randomUUID(),title_id:id,action:queueAction,created_at:new Date().toISOString()});localStorage.setItem(key,JSON.stringify(queue.slice(-500)));}}
   return {...value,director_cuts:(value.director_cuts||[]).map(hydrateMusicMoment)};
  }});
  if(user)void writeDeviceCache(user.id,'library',library);return stored;
