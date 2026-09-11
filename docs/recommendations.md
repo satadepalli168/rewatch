@@ -2,9 +2,13 @@
 
 Rewatch adapts Netclicks' TF-IDF and cosine similarity idea to the existing JavaScript recommendation pipeline. It uses the active Rewatch catalog's cast, director, and genres; no Python service, TensorFlow model, or legacy CSV import is required.
 
+Signal priority (highest → lowest): rewatch favorites → Interested swipes → saved collection → similar genre / language / cast / director → starred song favorites → other interactions (Browse, mood/context).
+
 Films marked 4–5 on the rewatch meter are taste seeds. For entries without a meter, rewatch favorites and ratings of at least four stars also qualify. An explicit lower meter overrides those legacy signals. Saving to the journal alone does not imply liking a film.
 
-Features preserve full person names and distinguish cast from directors. Each document contains unique features, weighted by field (genre 1, cast 1.5, director 2) and smoothed inverse document frequency. L2-normalized sparse vectors are compared by cosine similarity. The strongest matching favorite adds up to six points and a concrete explanation. Scores do not accumulate with the size of someone's library. The same title and alternate language editions of the same TMDB work cannot match themselves.
+Features preserve full person names and distinguish cast from directors. Each document contains unique features, weighted by field (genre 1, language 1.25, cast 1.5, director 2, music 1.25) and smoothed inverse document frequency. L2-normalized sparse vectors are compared by cosine similarity. The strongest matching favorite adds up to six points and a concrete explanation. Scores do not accumulate with the size of someone's library. The same title and alternate language editions of the same TMDB work cannot match themselves.
+
+“Not the right recommendation” permanently hides that title and demotes similar titles across every mood (genre, cast, director, and language), so the whole taste model corrects—not only the mood you were in. Helpful (“right”) feedback remains mood-scoped.
 
 This replaces the old flat three-point genre-overlap bonus. Mood, starred moments, journal boosts, feedback, and all existing eligibility filters still apply. Without favorites, rankings are unchanged. Home, swipe recommendations, and recommendation popups already use the shared ranking function and receive the new signal automatically.
 

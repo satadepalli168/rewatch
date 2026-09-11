@@ -59,3 +59,14 @@ test('Interested shapes recommendations before any rating, but a low rating over
 });
 
 test('collection history is a weaker signal than explicit favorites',()=>{const saved=contentTaste(catalog,{favorite:{saved:true}})(catalog[1]);const loved=contentTaste(catalog,{favorite:{rewatch:true}})(catalog[1]);assert.ok(saved.score>0&&saved.score<loved.score);assert.match(saved.reason,/collection/);assert.equal(contentTaste(catalog,{favorite:{saved:true,journal_removed:true}})(catalog[1]),null);});
+
+test('signal priority prefers rewatch seeds over interested and saved',()=>{
+ const rewatch=contentTaste(catalog,{favorite:{rewatch:true}})(catalog[1]);
+ const interested=contentTaste(catalog,{favorite:{interested:true}})(catalog[1]);
+ const saved=contentTaste(catalog,{favorite:{saved:true}})(catalog[1]);
+ assert.ok(rewatch.score>interested.score);
+ assert.ok(interested.score>saved.score);
+ assert.equal(rewatch.seed,'rewatch');
+ assert.equal(interested.seed,'interested');
+ assert.equal(saved.seed,'saved');
+});
