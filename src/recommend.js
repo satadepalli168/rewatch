@@ -28,13 +28,18 @@ export function recommend(catalog, filters, library={}, events=[], excluded=[], 
  const favoriteFilms=tasteCatalog.map(movie=>({movie,moments:(library[movie.id]?.director_cuts||[]).filter(c=>c.starred&&!c.removed&&!c.do_not_recommend&&!c.catalog_unavailable)})).filter(f=>f.moments.length&&!library[f.movie.id]?.journal_removed&&!library[f.movie.id]?.feed_hidden&&library[f.movie.id]?.status!=='never');
  const ranked=catalog.filter(m=>isReleased(m,new Date(now))&&!hidden.has(titleKey(m))&&availableOn(m,filters.service,filters.region)&&!excluded.includes(m.id)&&feedEligible(library[m.id],now)&&library[m.id]?.rewatch_meter!==1&&!(library[m.id]?.rating!=null&&library[m.id].rating<=2.5)).filter(m=>(filters.genre==='Any genre'||m.genres.includes(filters.genre))&&(filters.language==='Any language'||m.language===filters.language)&&matchesTitleKind(m,filters.kind)&&(!filters.time||m.runtime!=null&&m.runtime<=Number(filters.time))).map(m=>{
   const reasons=[];const feedbackScore=feedbackMatch(m);let score=feedbackScore;const learnedScore=learned.score(m);score+=learnedScore;if(learnedScore>1)reasons.push('Matches patterns learned from your feedback');const browsing=browseMatch(m);if(browsing){score+=browsing;reasons.push('Matches films you explored in Browse');}if(feedbackScore>0)reasons.push('Similar to suggestions you marked right');
-  if(m.moods?.includes(filters.mood)){score+=5;reasons.push(`Fits your ${filters.mood.toLowerCase()} mood`);}
+  if(feedbackScore<0)reasons.push('Avoids patterns from picks you said weren’t right');
+  if(m.moods?.includes(filters.mood)){score+=3;reasons.push(`Fits your ${filters.mood.toLowerCase()} mood`);}
   const match=tasteMatch(m);
   if(match){score+=match.score;reasons.unshift(match.reason);}
-  if(library[m.id]?.status==='watchlist'&&!library[m.id]?.journal_removed){score+=3;reasons.unshift('On your Want to watch list');}
+  // Direct library signals: rewatch > interested > saved > watchlist.
   const meter=library[m.id]?.rewatch_meter;
-  if(meter){score+={2:-5,3:0,4:3,5:5}[meter]||0;if(meter>=4)reasons.unshift(meter===5?'Saved in your personal gallery':'You said you’d watch this again');}
-  else if(library[m.id]?.rewatch){score+=2;reasons.push('One of your rewatch favorites');}
+  if(meter){score+={2:-6,3:0,4:6,5:8}[meter]||0;if(meter>=4)reasons.unshift(meter===5?'Saved in your personal gallery':'You said you’d watch this again');}
+  else if(library[m.id]?.rewatch){score+=6;reasons.unshift('One of your rewatch favorites');}
+  if(library[m.id]?.interested&&!library[m.id]?.feed_hidden){score+=5;reasons.unshift('You marked this Interested');}
+  if(library[m.id]?.saved&&!library[m.id]?.journal_removed){score+=3.5;reasons.unshift('From your journal');}
+  if(library[m.id]?.status==='watchlist'&&!library[m.id]?.journal_removed){score+=2.5;reasons.unshift('On your Want to watch list');}
+  // Song / starred-moment affinity stays below collection signals.
   let momentBoost=0,momentReason='';
   for(const {movie,moments} of favoriteFilms){
    if(movie.id===m.id)continue;
@@ -44,17 +49,16 @@ export function recommend(catalog, filters, library={}, events=[], excluded=[], 
    const director=!!m.director&&m.director===movie.director;
    const tags=moments.flatMap(c=>c.tags||[]);
    const tagMatch=[...m.genres,...(m.moods||[])].some(t=>tags.includes(t.toLowerCase()));
-   const boost=(sharedArtist?4:0)+(overlap?2:0)+(director?2:0)+(song&&m.genres.includes('Music')?2:0)+(tagMatch?2:0);
+   const boost=(sharedArtist?3.5:0)+(overlap?1.5:0)+(director?1.5:0)+(song&&m.genres.includes('Music')?1.5:0)+(tagMatch?1.5:0);
    if(boost>momentBoost){momentBoost=boost;momentReason=sharedArtist?`Music by ${sharedArtist.creator}, an artist in your favorites`:tagMatch?'Matches the tags on your starred moments':song&&m.genres.includes('Music')?`A music-led film because you starred “${song.title}”`:director?`More from ${m.director}, whose film moments you starred`:`Shares genres with ${movie.title}, where you starred a ${song? song.type.toLowerCase():'moment'}`;}
   }
-  if(momentBoost){score+=Math.min(momentBoost,6);reasons.unshift(momentReason);}
-  if(filters.company==='Family'&&m.genres.includes('Family')){score+=3;reasons.push('A family-themed story — check the age rating');}
-  if(filters.company==='Friends'&&m.genres.some(g=>['Comedy','Action'].includes(g))){score+=2;reasons.push('A lively choice to share with friends');}
-  if(filters.environment==='Cozy indoors'&&m.moods?.includes('Relaxed'))score++;
-  if(filters.holiday==='Holiday'&&m.genres.includes('Family'))score++;
-  score+=(helpful.get(m.id)||0);
-  score-=(skipped.get(m.id)||0)*3;
-  if(library[m.id]?.saved&&!library[m.id]?.journal_removed){score+=4;reasons.unshift('From your journal');}
+  if(momentBoost){score+=Math.min(momentBoost,4);reasons.unshift(momentReason);}
+  if(filters.company==='Family'&&m.genres.includes('Family')){score+=2;reasons.push('A family-themed story — check the age rating');}
+  if(filters.company==='Friends'&&m.genres.some(g=>['Comedy','Action'].includes(g))){score+=1.5;reasons.push('A lively choice to share with friends');}
+  if(filters.environment==='Cozy indoors'&&m.moods?.includes('Relaxed'))score+=.5;
+  if(filters.holiday==='Holiday'&&m.genres.includes('Family'))score+=.5;
+  score+=(helpful.get(m.id)||0)*1.25;
+  score-=(skipped.get(m.id)||0)*5;
   const result=scoreComponents(m,{filters,entry:library[m.id],taste,existingScore:score,recent:recent.has(titleKey(m)),now});
   const explanation=[...reasons,...result.reasons].filter((r,i,a)=>a.indexOf(r)===i).slice(0,2);return {...m,score:result.score,reasons:explanation.length?explanation:['A discovery from your selected filters'],recommendationConfidence:result.confidence,...(import.meta.env?.DEV?{recommendationDebug:result.components}:{})};
  }).sort((a,b)=>{return Number(recent.has(titleKey(a)))-Number(recent.has(titleKey(b)))||b.score-a.score;});
