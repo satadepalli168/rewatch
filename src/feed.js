@@ -13,6 +13,11 @@ export function swipePatch(action,now=Date.now()){
  if(action==='restore')return {feed_hidden:false,recommend_after:null};
  throw new Error('Unknown swipe action');
 }
+export function swipeQueueAction(action){
+ if(action==='interested')return 'interested';
+ if(action==='hide')return 'not_interested';
+ return null;
+}
 
 // Swipe is an intake queue: an existing rating or status ends intake across editions.
 export function untouchedTitles(catalog,library={}){

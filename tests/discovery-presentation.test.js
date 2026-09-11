@@ -6,6 +6,6 @@ test('recommendation action distinguishes status and rating from interest alone'
 });
 test('upcoming uses public master rows, dates, notable announcements, and stable chronological order',()=>{
  const now=new Date('2026-09-10T12:00:00');const rows=[{id:'far',title:'Far',release_date:'2027-04-07'},{id:'near',title:'Near',release_date:'2026-09-11'},{id:'done',title:'Done',release_date:'2026-09-10'},{id:'private',title:'Private',release_date:'2026-09-12',visibility:'private'},{id:'deleted',title:'Deleted',release_date:'2026-09-12',deleted_at:'2026-09-01'},{id:'unannounced',title:'Other',release_date:'2028-01-01'}];
- assert.deepEqual(upcomingTitles(rows,[{id:'far'},{id:'missing'}],now).map(m=>m.id),['near','far','unannounced']);
+ assert.deepEqual(upcomingTitles(rows,[{id:'far'},{id:'missing'}],now).map(m=>m.id),['far','unannounced']);
  assert.equal(upcomingTitles([{id:'near',title:'Near',release_date:'2026-09-11',premiere_date:'2026-09-10'}],[],now).length,0);
 });

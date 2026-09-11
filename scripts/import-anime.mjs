@@ -1,0 +1,10 @@
+// Curated anime selection. Keep film/show kind so series retain episodes.
+import {mkdir,writeFile} from 'node:fs/promises';
+const token=process.env.TMDB_READ_TOKEN;if(!token)throw Error('TMDB credential required');
+const targets=[['movie',129],['movie',372058],['movie',4935],['movie',378064],['tv',1429],['tv',85937],['tv',95479],['tv',209867]];
+const rows=[],failures=[];
+for(const [kind,id] of targets){try{const response=await fetch(`https://api.themoviedb.org/3/${kind}/${id}?language=en-US&append_to_response=credits,watch/providers`,{headers:{Authorization:`Bearer ${token}`},signal:AbortSignal.timeout(20000)});if(!response.ok)throw Error(`HTTP ${response.status}`);const m=await response.json();rows.push({id:`${kind}-${id}`,tmdb_id:id,kind,title:m.title||m.name,language:'Japanese',original_language:'Japanese',edition_type:'original',audio_languages:['Japanese'],release_date:m.release_date||m.first_air_date,year:Number((m.release_date||m.first_air_date).slice(0,4)),genres:[...new Set(['Anime',...(m.genres||[]).map(g=>g.name)])],runtime:m.runtime||m.episode_run_time?.find(n=>n>0)||null,poster:m.poster_path,backdrop:m.backdrop_path,overview:m.overview,cast:(m.credits?.cast||[]).slice(0,12).map(c=>c.name),source_url:`https://www.themoviedb.org/${kind}/${id}`,providers:m['watch/providers']?.results||{}});}catch(error){failures.push({kind,id,error:error.message});}}
+await mkdir('catalog-import',{recursive:true});await writeFile('catalog-import/anime-batch.json',JSON.stringify({rows,failures},null,2));
+const payload=JSON.stringify(rows).replaceAll("'","''");const columns=Object.keys(rows[0]||{}).map(k=>'"'+k+'"').join(',');
+if(rows.length)await writeFile('catalog-import/anime-batch.sql',`insert into public.titles (${columns}) select ${columns} from jsonb_populate_recordset(null::public.titles,'${payload}'::jsonb) on conflict(id) do update set genres=array(select distinct g from unnest(titles.genres||array['Anime']) g) where titles.deleted_at is null;`);
+console.log(JSON.stringify({titles:rows.length,failures}));

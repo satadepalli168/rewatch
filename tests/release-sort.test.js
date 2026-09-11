@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {sortReleaseRows} from '../src/release-sort.js';
+const rows=[{id:'z',title:'Zebra',year:2027,weekly_featured:true},{id:'b',title:'Beta',year:2026},{id:'a',title:'Alpha',year:2025},{id:'u',title:'Unknown'}];
+test('admin picks remain first while title and year sort the remaining rows',()=>{assert.deepEqual(sortReleaseRows(rows,{key:'title'}).map(r=>r.id),['z','a','b','u']);assert.deepEqual(sortReleaseRows(rows,{key:'year',direction:-1}).map(r=>r.id),['z','b','a','u']);});
+test('default date ordering is stable and does not mutate or duplicate records',()=>{const original=JSON.stringify(rows),first=sortReleaseRows(rows);assert.deepEqual(first,sortReleaseRows(rows));assert.equal(first[0].id,'z');assert.equal(new Set(first.map(r=>r.id)).size,rows.length);assert.equal(JSON.stringify(rows),original);});
+
+test('date sort uses month and day before falling back to year, keeping unknowns last',()=>{const r=[{id:'later',title:'A',year:2026,release_date:'2026-12-01'},{id:'early',title:'Z',year:2026,release_date:'2026-02-01'},{id:'year',title:'Y',year:2025},{id:'unknown',title:'U'}];assert.deepEqual(sortReleaseRows(r).map(m=>m.id),['year','early','later','unknown']);assert.deepEqual(sortReleaseRows(r,{key:'year',direction:-1}).map(m=>m.id),['later','early','year','unknown']);});

@@ -8,3 +8,5 @@ export async function readLibrary(db,userId){
  }
 }
 export const writeLibrary=(db,userId,value)=>db.from('library').upsert({...value,user_id:userId},{onConflict:'user_id,title_id'});
+export const enqueueSwipeChoice=(db,titleId,action)=>db.rpc('enqueue_swipe_choice',{target_title:titleId,swipe_action:action});
+export const readSwipeQueue=(db,limit=50)=>db.rpc('next_swipe_queue',{limit_count:limit});

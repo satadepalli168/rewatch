@@ -1,7 +1,9 @@
+import {readDeviceCache,writeDeviceCache} from '../../../src/device-cache.js';
 export let musicCatalog=[];
-export async function refreshMusicCatalog(db){
+export async function refreshMusicCatalog(db,{userId,useCache=false}={}){
+ if(useCache&&userId){const cached=await readDeviceCache(userId,'music',300000);if(Array.isArray(cached)){musicCatalog=cached;return cached;}}
  const rows=[];for(let offset=0;;offset+=1000){const {data,error}=await db.from('music_catalog').select('*').is('deleted_at',null).order('id').range(offset,offset+999);if(error)throw error;rows.push(...data);if(data.length<1000)break;}
- musicCatalog=rows;return rows;
+ musicCatalog=rows;if(userId)void writeDeviceCache(userId,'music',rows);return rows;
 }
 export function hydrateMusicMoment(moment){
  if(!moment.master_music_id)return moment;

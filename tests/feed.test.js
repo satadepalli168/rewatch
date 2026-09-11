@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {DAY,swipePatch,swipeCatalog,feedEligible} from '../src/feed.js';
+import {DAY,swipePatch,swipeCatalog,feedEligible,swipeQueueAction} from '../src/feed.js';
 import {recommend} from '../src/recommend.js';
 const now=Date.parse('2026-09-07T12:00:00Z');
 const film={id:'a',kind:'movie',year:2000,language:'Telugu',title:'Example',genres:['Drama'],moods:['Relaxed'],runtime:100};
@@ -38,3 +38,8 @@ test('swipe supports all seven languages and includes 2000 but excludes 1999 and
 test('never-watch status excludes a title until the status changes',()=>{assert.equal(feedEligible({status:'never'}),false);assert.equal(feedEligible({status:'watchlist'}),true);assert.equal(feedEligible({status:'watched',feed_hidden:true}),false);});
 
 test('Interested never adds a title to the collection or changes its watch status',()=>{const patch=swipePatch('interested',now);assert.equal(patch.interested,true);assert.equal(patch.recommend_after,new Date(now+DAY).toISOString());for(const key of ['saved','status','rating','journal_removed','rewatch'])assert.equal(Object.hasOwn(patch,key),false);});
+test('swipe queue maps interest decisions for recommendation intake',()=>{
+ assert.equal(swipeQueueAction('interested'),'interested');
+ assert.equal(swipeQueueAction('hide'),'not_interested');
+ assert.equal(swipeQueueAction('later'),null);
+});

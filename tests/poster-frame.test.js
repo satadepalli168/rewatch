@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {posterFrame} from '../src/poster-frame.js';
+test('standard poster header shows a watched rating and Your Take above the poster',()=>{const html=posterFrame({id:'a',year:2000},{status:'watched',rating:3.75},'<img alt="poster">',String);assert.ok(html.includes('3.75 / 5'));assert.ok(html.indexOf('data-poster-take')<html.indexOf('<img alt="poster">'));assert.ok(!html.includes('disabled'));});
+test('unreleased poster retains disabled Your Take and hides ratings until watched',()=>{const html=posterFrame({id:'a',year:2999},{status:'watchlist',rating:3.75},'',String);assert.ok(html.includes('disabled'));assert.ok(!html.includes('3.75'));});

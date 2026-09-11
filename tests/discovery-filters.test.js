@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {matchesDiscoveryFilters} from '../src/discovery-filters.js';
+const movie={language:'Telugu',year:2024,genres:['Drama'],imdb_rating:7.5};
+test('discovery filters combine language year genre and IMDb minimum',()=>{assert.ok(matchesDiscoveryFilters(movie,{language:'Telugu',year:'2024',genre:'Drama',imdbRating:'7'}));for(const f of [{language:'Tamil'},{year:'2025'},{genre:'Comedy'},{imdbRating:'8'}])assert.equal(matchesDiscoveryFilters(movie,f),false);});
+test('IMDb filter never substitutes other ratings or admits missing values',()=>{assert.equal(matchesDiscoveryFilters({rating:5,vote_average:9},{imdbRating:'7'}),false);assert.ok(matchesDiscoveryFilters(movie,{}));});
+test('release year range includes boundaries and rejects unknown years',()=>{assert.ok(matchesDiscoveryFilters(movie,{yearFrom:'2024',yearTo:'2024'}));assert.equal(matchesDiscoveryFilters(movie,{yearFrom:'2025'}),false);assert.equal(matchesDiscoveryFilters(movie,{yearTo:'2023'}),false);assert.equal(matchesDiscoveryFilters({}, {yearFrom:'2000'}),false);});
+test('future release years are excluded from discovery',()=>{assert.equal(matchesDiscoveryFilters({...movie,year:new Date().getFullYear()+1},{}),false);});
