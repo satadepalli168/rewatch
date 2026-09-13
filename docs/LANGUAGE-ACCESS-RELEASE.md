@@ -49,4 +49,22 @@ Collection/journal surfaces show a generic unavailable saved-entry count without
 
 ## Publication
 
-Publication identifiers and hash verification are recorded below after deployment. This report is intended as factual input for the parent agent's public learning PDF; limitations above should remain explicit.
+- Application commit `4227936fc1aa9186a1f64dda956aeef0a1a4bdb4`, pushed to `origin/codex/profiles-anime-release` without force. This report receives a subsequent documentation-only commit.
+- Vercel project `prj_6hItFNC8xsaiVl7WDJIKuClcafyy`, team `team_VhQ5rzBjbCTxz1GXFrncZj9d`; production deployment `dpl_HVGZqJ1Niup3wV9Uym2jjizZFQe7` verified **READY**, no alias error, three Node API functions.
+- Live: https://rewatch.world. `/build-info.json` returns the exact application commit. `/`, `/home`, `/admin/languages`, `/browse`, `/library`, and `/film/movie-579974` return HTTP 200 SPA shells. HTTP status does not establish authorization; the SQL fixtures do.
+- Uploaded through the documented connector workflow using 19 files: local `dist`, existing API handlers/dependencies and runtime configuration. Manifest: `/private/tmp/rewatch-language-deployment-manifest.json`. Environment files, secrets, PDFs and temporary builders were excluded.
+- Supabase versions: `20260913063059` (`global_language_access`), `20260913063108` (`language_access_public_surfaces`), `20260913063255` (`language_access_anonymous_guard`).
+- Post-publication verification again confirms 896 unchanged library rows and the initial all-allowed policy. No deployment, Git or database blocker remains.
+
+Live bytes match local bytes for every entry below (SHA-256):
+
+
+| File | SHA-256 |
+| --- | --- |
+| `index.html` | `4ddf516a4992d5806fa2c00de0dbf19b07910e608171c4dee3987e8ea71ce66a` |
+| `assets/recommendation-worker-C902dlML.js` | `41578cbd75d63837c2bffbd737238ae32e6342fe3c697651bb3d04d9e5c09169` |
+| `assets/vendor-C9YLuWZD.js` | `b92218e6042a4fab25fbb55c524b225d207ee2cefb0ec245e286b09a30486644` |
+| `assets/index-BN_rE6RE.css` | `f4a2fb6d4b827b2c5f1ff0504334b212822db9ce319ccc01cd95f977086498dd` |
+| `assets/index-B2kyYWL5.js` | `17c09fa4d12ff774fd91bafb5e28e574077a990aa953bf2bd2d0616d23947be0` |
+
+This report is factual input for the parent agent’s learning PDF. Preserve the browser-QA and polling limitations when summarizing it.
