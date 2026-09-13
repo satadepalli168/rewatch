@@ -131,10 +131,11 @@ function recommendations(){
  homePickId=picks[0]?.id||null;return picks;
 }
 
+let sidebarCollapsed=false;
 function render(){
  if(catalog.some(m=>!matchesLanguageAccess(m)))catalog=catalog.filter(m=>matchesLanguageAccess(m));
  document.documentElement.dataset.screen=view;
- document.documentElement.dataset.sidebarCollapsed=localStorage.getItem('rewatch-sidebar-collapsed')==='true'?'true':'false';
+ document.documentElement.dataset.sidebarCollapsed=String(sidebarCollapsed);
  if(!appReady)return;
  if(!designPreview&&!user&&['','/','/home'].includes(location.pathname)){document.title='Rewatch · Personal Cinemate';app.innerHTML=welcomeHtml;return;}
  if(!designPreview&&(!user||!access.allowed)&&!location.pathname.startsWith('/profile/')&&!publicRoute(currentRoute())){
@@ -451,7 +452,7 @@ function openMobileMenu(){
  dialog.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{dialog.close();action(b.dataset.action);});
 }
 async function action(a){if(a==='mobile-menu'){openMobileMenu();return;}if(a==='theme'){document.documentElement.dataset.theme=document.documentElement.dataset.theme==='light'?'dark':'light';localStorage.setItem('rewatch-theme',document.documentElement.dataset.theme);return;}const lockKey=['next','interested-next','hide','reject-pick','right-pick','watch','rewatch'].includes(a)?'title:'+active?.id:a;if(pendingActions.has(lockKey)){toast('That action is still saving. Please wait a moment.');return;}pendingActions.add(lockKey);try{
- if(a==='toggle-menu'){const collapsed=document.documentElement.dataset.sidebarCollapsed!=='true';localStorage.setItem('rewatch-sidebar-collapsed',String(collapsed));render();app.querySelector('.menu-toggle')?.focus();}
+ if(a==='toggle-menu'){sidebarCollapsed=!sidebarCollapsed;render();app.querySelector('.menu-toggle')?.focus();}
  if(a==='enrollment'){if(access.role!=='admin')throw new Error('Admin access required');await setEnrollment(!access.subscriber_enrollment);render();toast(access.subscriber_enrollment?'Google subscriber registration opened.':'New subscriber registration closed.');}
  if(a==='theme'){document.documentElement.dataset.theme=document.documentElement.dataset.theme==='light'?'dark':'light';localStorage.setItem('rewatch-theme',document.documentElement.dataset.theme);}
  if(a==='login')await login();

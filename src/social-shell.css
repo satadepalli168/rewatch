@@ -35,3 +35,8 @@
 
 .return-admin{font-size:12px;white-space:nowrap}@media(max-width:760px){.topbar:has(.return-admin){flex-wrap:wrap;height:auto!important;min-height:88px!important}.topbar .return-admin{order:-1;flex-basis:100%;text-align:left;padding:4px!important}}
 @media(max-width:760px){[data-screen=swipe] .topbar:has(.return-admin){display:flex!important}[data-screen=swipe]:has(.return-admin) .swipe-experience{height:calc(100dvh - 152px - env(safe-area-inset-bottom))}}
+
+@media(min-width:761px){
+ [data-sidebar-collapsed=true] .sidebar>label:has(#preview-role),[data-sidebar-collapsed=true] .sidebar>p.small{display:none}
+ [data-sidebar-collapsed=true] .sidebar .profile-nav-avatar{visibility:visible}
+}
