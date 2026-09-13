@@ -2,7 +2,7 @@
 
 This extends the existing recommender; it does not train a new external model. Feedback, Browse activity, collections, ratings, rewatches, and starred music continue to contribute through the existing engine.
 
-`src/recommendation/config.js` holds the normalized component weights: personal taste 30%, mood 25%, genre affinity 15%, context 10%, quality 10%, discovery 5%, and diversity 5%. With little history, some personal-taste weight transfers to mood; it returns as meaningful history grows. Quality uses a personal rating, supported catalog vote metadata, or a neutral fallback.
+`src/recommendation/config.js` holds the normalized component weights: personal taste 38%, mood 18%, genre affinity 14%, context 8%, quality 10%, discovery 7%, and diversity 5%. Explicit library signals keep priority over mood: rewatch, Interested, saved collection, then similarity and songs. “Not the right recommendation” applies a global taste correction. With little history, some personal-taste weight transfers to mood; it returns as meaningful history grows. Quality uses a personal rating, supported catalog vote metadata, or a neutral fallback.
 
 `moods.js` defines eight primary and sixteen secondary moods. These are soft preferences. Familiarity supports Comfort Watch and Nostalgic; novelty supports Curious. Runtime preferences and overview keywords only contribute when those fields exist. No tone, certification, or suitability facts are invented.
 

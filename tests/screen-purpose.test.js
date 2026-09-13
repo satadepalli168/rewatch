@@ -24,4 +24,12 @@ test('feedback changes similar picks within a mood and latest verdict wins regar
  assert.equal(feedbackTaste(movies,[positive,positive],{mood:'Happy'})(movies[1]),feedbackTaste(movies,[positive],{mood:'Happy'})(movies[1]));
 });
 
+
+test('not the right recommendation corrects similar taste globally across moods',()=>{
+ const negative={title_id:'a',type:'recommendation_skip',context:{mood:'Happy',reason:'not_the_right_movie'},created_at:'2026-01-02'};
+ assert.ok(feedbackTaste(movies,[negative],{mood:'Happy'})(movies[1])<0);
+ assert.ok(feedbackTaste(movies,[negative],{mood:'Relaxed'})(movies[1])<0);
+ assert.ok(feedbackTaste(movies,[negative],{mood:'Curious'})(movies[1])<=feedbackTaste(movies,[negative],{mood:'Happy'})(movies[1]));
+});
+
 test('not interested also reduces similar future picks',()=>{assert.ok(feedbackTaste(movies,[],{}, {a:{status:'never'}})(movies[1])<0);});

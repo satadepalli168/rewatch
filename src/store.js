@@ -1,3 +1,4 @@
+import {assertWritingPatch} from './feature-access.js';
 import {readDeviceCache,writeDeviceCache} from './device-cache.js';
 import {fetchWithTimeout} from './network.js';
 import {commitOptimistic} from './optimistic-save.js';
@@ -32,6 +33,7 @@ export async function initialize(){
 }
 export async function save(id,patch,{optimistic=false}={}){
  if(user&&!access.allowed)throw new Error('This Google account does not have access.');
+ assertWritingPatch(access,library[id]||{},patch);
  if(Object.hasOwn(patch,'storyboard'))patch={...patch,storyboard:normalizeStoryboard(patch.storyboard)};
  const value={...applyTastePatch(library[id]||{},patch),title_id:id};
  const stored=await commitOptimistic({state:library,id,value,optimistic,persist:async()=>{

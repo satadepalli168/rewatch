@@ -1,6 +1,6 @@
 // Keyset pagination avoids expensive exact counts and growing OFFSET scans.
-const columns='id,tmdb_id,imdb_id,imdb_rating,imdb_votes,videos,trailer_url,push_to_announcement,weekly_featured,review_enabled,premiere_date,visibility,title,release_date,year,kind,language,original_language,edition_type,edition_source,audio_languages,spoken_languages,runtime,genres,moods,director,cast,poster,backdrop,overview,source_url,providers,deleted_at';
-export async function loadTitleCatalog(db){
+const columns='music_directors,producers,studios,editors,show_discovery_links,id,tmdb_id,imdb_id,imdb_rating,imdb_votes,videos,trailer_url,push_to_announcement,weekly_featured,review_enabled,premiere_date,visibility,title,release_date,year,kind,language,original_language,edition_type,edition_source,audio_languages,spoken_languages,runtime,genres,moods,director,cast,poster,backdrop,overview,source_url,providers,deleted_at';
+export async function loadTitleCatalog(db,{firstPageOnly=false}={}){
  const rows=[];let cursor=null;
  for(;;){
   let query=db.from('titles').select(columns).is('deleted_at',null).eq('visibility','public').order('id').limit(1000);
@@ -8,7 +8,7 @@ export async function loadTitleCatalog(db){
   const {data,error}=await query;
   if(error)throw error;
   rows.push(...data);
-  if(data.length<1000)break;
+  if(firstPageOnly||data.length<1000)break;
   const next=data.at(-1).id;
   if(next===cursor)throw new Error('Catalog pagination did not advance. Please retry.');
   cursor=next;
