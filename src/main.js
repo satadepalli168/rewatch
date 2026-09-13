@@ -5,7 +5,7 @@ import {attachMoodEvidence} from './title-mood-evidence.js';
 import {loadDiscoveryState,saveDiscoveryState,effectiveFilters} from './discovery-state.js';
 import {loadCandidateBatch,searchCatalogPage} from '../backend/features/catalog/repository.js';
 import {readQueue,persistQueue} from './queue-buffer.js';
-import {mountFollowingFeed} from './following-feed.js';
+import {mountFollowingFeed,reviewSlides} from './following-feed.js';
 import {QueueBuffer} from './queue-buffer.js';
 import './creator-pages.css';
 import {mountCreatorPage,parseCreatorRoute} from './creator-pages.js';
@@ -295,6 +295,7 @@ function openRecommendation(id){const m=catalog.find(m=>m.id===id);if(!m||!canRe
 function openReview(id,patch){openTitleStatus(id,patch);}
 function openTitleStatus(id,patch){const title=catalog.find(m=>m.id===id);if(title&&!canReviewTitle(title)){toast('This title becomes available on its release date.');return;}if(!document.querySelector('#detail')){const dialog=document.createElement('dialog');dialog.id='detail';app.append(dialog);}detail(id,patch);}
 function alignTakeMedia(dialog,movie){
+ const reviewArea=dialog.querySelector('textarea[name="review"]');if(reviewArea){const hint=document.createElement('p');hint.className='review-slide-hint small muted';hint.setAttribute('role','status');hint.setAttribute('aria-live','polite');reviewArea.after(hint);const update=()=>{const count=reviewSlides(reviewArea.value).length;hint.textContent=count?`${count} review ${count===1?'slide':'slides'} · ${count+1} total including the poster.${count>1?` Your text extends to slide ${count+1}. Shorten it to use fewer slides.`:''}`:'Your post starts with a poster. Your review appears on the next slide.';};reviewArea.addEventListener('input',update);update();}
  {
   const share=document.createElement('button');share.type='button';share.className='take-share-review';share.textContent='Share review';share.onclick=()=>String(library[movie.id]?.review||'').trim()?shareStory(movie.id):toast('Write and save your review first, then share it.');const heading=dialog.querySelector('.quick-title,.detail-header');if(heading)heading.after(share);else dialog.append(share);
  }
