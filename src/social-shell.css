@@ -40,3 +40,6 @@
  [data-sidebar-collapsed=true] .sidebar>label:has(#preview-role),[data-sidebar-collapsed=true] .sidebar>p.small{display:none}
  [data-sidebar-collapsed=true] .sidebar .profile-nav-avatar{visibility:visible}
 }
+
+@media(min-width:761px){.profile-hub>.profile-tabs{display:none}.sidebar{overflow-y:auto}.sidebar .cinema-note{display:none}}
+#own-social-profile .social-profile{padding:0;max-width:none}
