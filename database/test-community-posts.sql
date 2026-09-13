@@ -1,0 +1,47 @@
+begin;
+do $$
+declare a uuid;b uuid;candidate uuid;t text;post uuid;reviewpost uuid;comment uuid;r jsonb;denied boolean;original text;
+begin
+ for candidate in select user_id from public.member_profiles where username is not null loop
+  perform set_config('request.jwt.claim.sub',candidate::text,true);
+  if private.is_member() then if a is null then a=candidate;else b=candidate;exit;end if;end if;
+ end loop;
+ if a is null or b is null then raise exception 'Two approved profiles required for verification';end if;
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ select id into t from public.titles where deleted_at is null and visibility='public' and private.language_allowed(audio_languages,original_language,language,edition_type) limit 1;
+ update public.member_profiles set public_profile=true,share_reviews=true where user_id=a;
+ post=public.manage_post('create',post_kind=>'watching',target_title=>t,post_body=>'transaction-only test');
+ if not exists(select 1 from jsonb_array_elements(public.community_feed()) p where p->>'post_id'=post::text) then raise exception 'Owner cannot see post';end if;
+ perform set_config('request.jwt.claim.sub',b::text,true);
+ perform public.community_comments(post,'create','transaction-only comment');
+ select id into comment from private.post_comments where post_id=post;
+ denied=false;begin perform public.manage_post('delete',post);exception when insufficient_privilege then denied=true;end;
+ if not denied then raise exception 'Nonowner removed post';end if;
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ perform public.manage_post('settings',post,allow_comments=>false);
+ perform set_config('request.jwt.claim.sub',b::text,true);
+ denied=false;begin perform public.community_comments(post,'create','must be blocked');exception when others then denied=true;end;
+ if not denied then raise exception 'Comment disable not enforced';end if;
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ perform public.manage_post('settings',post,private_post=>true);
+ perform set_config('request.jwt.claim.sub',b::text,true);
+ if exists(select 1 from jsonb_array_elements(public.community_feed()) p where p->>'post_id'=post::text) then raise exception 'Private post leaked';end if;
+ denied=false;begin perform public.community_comments(post);exception when insufficient_privilege then denied=true;end;
+ if not denied then raise exception 'Private comments leaked';end if;
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ select review into original from public.library where user_id=a and title_id=t;
+ insert into public.library(user_id,title_id,status,review) values(a,t,'watched','test review before deletion') on conflict(user_id,title_id) do update set review=excluded.review,journal_removed=false;
+ select id into reviewpost from private.community_posts where user_id=a and title_id=t and kind='review';
+ if reviewpost is null then raise exception 'Automatic review post missing';end if;
+ perform public.manage_post('delete',reviewpost);
+ if (select review from public.library where user_id=a and title_id=t) is distinct from 'test review before deletion' then raise exception 'Deleting post modified review';end if;
+ update public.library set review='edited review after deletion' where user_id=a and title_id=t;
+ if (select deleted_at is null from private.community_posts where id=reviewpost) then raise exception 'Deleted post resurrected';end if;
+ perform set_config('request.jwt.claim.sub','',true);
+ denied=false;begin perform public.community_feed();exception when insufficient_privilege then denied=true;end;
+ if not denied then raise exception 'Anonymous feed access';end if;
+ if has_table_privilege('authenticated','private.community_posts','select') or has_table_privilege('anon','private.post_comments','select') then raise exception 'Raw table exposed';end if;
+ if has_function_privilege('anon','public.manage_post(text,uuid,text,text,text,text,boolean,boolean)','execute') then raise exception 'Anonymous mutation permission';end if;
+end;$$;
+select 'PASS: automatic posts, privacy, comments toggle, owner deletion, retained reviews and no resurrection' result;
+rollback;
