@@ -69,7 +69,7 @@ export function drawStory({movie,entry,excerpt,theme,poster,logo,reviewLines,pag
  ];
  for(const [text,y,maxLines] of metadata)wrapStoryText(text,t=>c.measureText(t).width,458,maxLines).lines.forEach((line,i)=>c.fillText(line,478,y+i*30));
  c.fillStyle=accent;c.font='bold 33px sans-serif';c.fillText(entry.rating?`Rating: ${entry.rating}/5 stars`:'Rating: Not rated',112,970);
- c.fillStyle=ink;c.font='39px sans-serif';const review=reviewLines?{lines:reviewLines,truncated:false}:wrapStoryText(excerpt.trim()||'A story for my next movie night.',t=>c.measureText(t).width,856,11);review.lines.forEach((l,i)=>c.fillText(l,112,1070+i*47));
+ c.fillStyle=ink;c.font='38px sans-serif';const review=reviewLines?{lines:reviewLines,truncated:false}:wrapStoryText(excerpt.trim()||'A story for my next movie night.',t=>c.measureText(t).width,856,11);review.lines.forEach((l,i)=>c.fillText(l,112,1070+i*47));
  c.fillStyle=accent;c.fillRect(112,1624,72,4);c.font='bold 27px sans-serif';c.fillText(`Part ${page} of ${total}${page>1?" · Continued": ""}${page<total?" · Cont. →":""}`,112,1682);
  c.fillStyle=muted;c.font='bold 31px sans-serif';c.textAlign='center';c.fillText('rewatch.world',540,1786);c.font='23px sans-serif';c.fillText('Read the full review'+(profileUrl?' on my profile':''),540,1832);c.font='21px sans-serif';c.fillText((profileUrl||storyLink(movie.id)).replace('https://','').split('?')[0],540,1872,952);c.textAlign='left';
  return {canvas,truncated:review.truncated};
@@ -92,7 +92,7 @@ export async function openStoryShare({movie,entry,catalog=[],theme='dark',profil
  function showPage(){preview.src=objectUrls[pageIndex];preview.alt=`Review image · Part ${pageIndex+1} of ${files.length}`;pager.innerHTML=files.map((_,i)=>`<button type="button" data-part="${i}" aria-pressed="${i===pageIndex}">Part ${i+1}</button>`).join('');pager.querySelectorAll('[data-part]').forEach(button=>button.onclick=()=>{pageIndex=Number(button.dataset.part);showPage();});download.textContent=`Download part ${pageIndex+1}`;share.textContent=`Share part ${pageIndex+1}`;}
  async function update(){const request=++version;files=[];download.disabled=true;share.disabled=true;dialog.querySelector('[data-download-all]').disabled=true;pager.innerHTML='';dialog.querySelectorAll('[data-theme]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.theme===currentTheme)));
  try{const [poster,logo]=await images;if(closed||request!==version)return;
- const measure=document.createElement('canvas').getContext('2d');measure.font='39px sans-serif';const pages=paginateStoryText(savedReview.trim()||'A story for my next movie night.',t=>measure.measureText(t).width,856);const generated=[];
+ const measure=document.createElement('canvas').getContext('2d');measure.font='38px sans-serif';const pages=paginateStoryText(savedReview.trim()||'A story for my next movie night.',t=>measure.measureText(t).width,856);const generated=[];
  for(let i=0;i<pages.length;i++){
  const {canvas}=drawStory({movie,entry,excerpt:savedReview,theme:currentTheme,poster,logo,reviewLines:pages[i],page:i+1,total:pages.length,profileUrl});
  const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('Image failed')),'image/png'));if(closed||request!==version)return;
