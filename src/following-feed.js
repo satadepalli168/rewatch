@@ -4,7 +4,12 @@ import {matchesLanguageAccess} from './language-access.js';
 import {availableOn} from './streaming.js';
 import {mixReviewDates} from './review-feed-order.js';
 import {imageUrl} from './catalog.js';
-export function reviewSlides(text,size=700){const paragraphs=String(text||'').split(/\n\s*\n/);const slides=[];let page='';for(const paragraph of paragraphs){for(let i=0;i<paragraph.length;i+=size){const part=paragraph.slice(i,i+size);if(page.length+part.length>size){slides.push(page);page='';}page+=(page?'\n\n':'')+part;}}if(page)slides.push(page);return slides;}
+export function reviewSlides(text,size=700){
+ let remaining=String(text||'');const slides=[];
+ while(remaining.length>size){let end=size;const boundary=remaining.slice(0,size+1).search(/\s+\S*$/);if(boundary>size*.75)end=boundary;slides.push(remaining.slice(0,end));remaining=remaining.slice(end);}
+ if(remaining){if(slides.length&&remaining.trim().length<=80)slides[slides.length-1]+=remaining;else slides.push(remaining);}
+ return slides;
+}
 export function mountFollowingFeed(root,{db,esc,filters={},languages=[],onTake=()=>{}}){
  let page=0;const seed=String(Math.random());const loaded=[];root.innerHTML='<h2>Your reviews &amp; your circle</h2><div data-posts></div><button data-more>Load reviews</button>';
  const posts=root.querySelector('[data-posts]'),more=root.querySelector('[data-more]');
