@@ -23,3 +23,13 @@ export async function loadSavedTitles(db,ids){
  const rows=[];for(let offset=0;offset<ids.length;offset+=100){const {data,error}=await db.from('titles').select(columns).in('id',ids.slice(offset,offset+100)).is('deleted_at',null).eq('visibility','public');if(error)throw error;rows.push(...data);}return rows.filter(m=>matchesLanguageAccess(m));
 }
 export async function loadTitleById(db,id){await refreshLanguagePolicy(db);const {data,error}=await db.from('titles').select(columns).eq('id',id).is('deleted_at',null).eq('visibility','public').maybeSingle();if(error)throw error;return data&&matchesLanguageAccess(data)?data:null;}
+
+export async function loadCandidateBatch(db,filters,cursor=''){
+ const {data,error}=await db.rpc('discovery_candidates',{selection:filters,after_id:cursor});if(error)throw error;
+ return {rows:(data||[]).filter(m=>matchesLanguageAccess(m)),cursor:data?.at(-1)?.id||cursor,done:(data?.length||0)<400};
+}
+
+export async function searchCatalogPage(db,term,page=0){
+ const text=String(term).trim().slice(0,100).replace(/[\\%_]/g,'\\$&');
+ const {data,error}=await db.from('titles').select(columns).is('deleted_at',null).eq('visibility','public').ilike('title',`%${text}%`).order('title').order('id').range(page*200,page*200+199);if(error)throw error;return (data||[]).filter(m=>matchesLanguageAccess(m));
+}

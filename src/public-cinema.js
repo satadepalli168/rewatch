@@ -1,3 +1,4 @@
+import {searchCatalogPage,loadCandidateBatch} from '../backend/features/catalog/repository.js';
 import {titleVideoList} from './title-videos.js';
 import {posterFrame} from './poster-frame.js';
 import {loadTitleById} from '../backend/features/catalog/repository.js';
@@ -31,9 +32,9 @@ export function publishedPayload({id,userId,author,review,meter,rating}){
  if(!validRating(stars))throw new Error('Choose a rating from 0.25 to 5 in quarter-point steps.');
  return {user_id:userId,title_id:id,author_name:String(author||'Rewatch member').trim().slice(0,60)||'Rewatch member',review:String(review).trim(),rewatch_meter:Number(meter),rating:stars};
 }
-export function mountPublicCinema(root,{db,catalog,user,allowed,library,save,login,esc,toast,onShare,onWrite,onManage,onRecommend,onInteraction=()=>{},embedded=false}){
+export function mountPublicCinema(root,{db,catalog,user,allowed,library,save,login,esc,toast,onShare,onWrite,onManage,onRecommend,onInteraction=()=>{},embedded=false,globalFilters={}}){
  root.onclick=event=>{const link=event.target.closest('a[href^="/film/"]');if(link)onInteraction('browse_open',decodeURIComponent(new URL(link.href).pathname.slice(6)),{});};
- let discoveryFilters={};
+ let discoveryFilters={...globalFilters},candidateCursor='',candidateDone=false;
  let version=0,timer=null,page=0,search='',language='',reviewPage=0,reviewVersion=0,recommendMode=true,seenTitles=new Set(),visibleTitles=[];
  const historyKey='rewatch-browse-seen:'+(user?.id||'demo');
  let previous=[];try{previous=JSON.parse(sessionStorage.getItem(historyKey)||'[]');if(!Array.isArray(previous))previous=[];}catch{}
@@ -56,6 +57,7 @@ export function mountPublicCinema(root,{db,catalog,user,allowed,library,save,log
   const form=body.querySelector('form'),results=body.querySelector('#public-results');
   async function load(){const n=++version;results.innerHTML='<p>Finding stories…</p>';try{
    let titles;
+   if(db){if(search){const found=await searchCatalogPage(db,search,page);catalog=[...new Map([...catalog,...found].map(m=>[m.id,m])).values()];}else if(!candidateDone&&allowed){const batch=await loadCandidateBatch(db,discoveryFilters,candidateCursor);candidateCursor=batch.cursor;candidateDone=batch.done;catalog=[...new Map([...catalog,...batch.rows].map(m=>[m.id,m])).values()];}}
    titles=searchMovies(catalog,search,{language,titlesOnly:true}).filter(m=>matchesDiscoveryFilters(m,discoveryFilters));if(!search&&onRecommend)titles=(await onRecommend(titles)).filter(m=>!seenTitles.has(m.id));if(!search)titles.sort((a,b)=>Number(recent.has(a.id))-Number(recent.has(b.id)));titles=titles.slice(page*24,page*24+24);visibleTitles=titles.map(m=>m.id);if(!search){try{sessionStorage.setItem(historyKey,JSON.stringify([...previous.filter(id=>!visibleTitles.includes(id)),...visibleTitles].slice(-500)));}catch{}}
    if(!current(n))return;
    results.innerHTML=`<div class="movie-grid">${titles.map(m=>`<article class="movie-card browse-film-card">${posterFrame(m,library[m.id],`<button class="poster" data-poster-take="${esc(m.id)}" aria-label="Your Take on ${esc(m.title)}">${poster(m)}</button>`,esc)}<a class="card-title" href="/film/${encodeURIComponent(m.id)}">${esc(m.title)}</a><p class="small muted">${m.year} · ${esc(m.language)} · ${m.edition_type==='dubbed'?'Dubbed':'Original'}</p></article>`).join('')}</div>${!titles.length?'<p>No more matching titles. Change your search or language to explore more.</p>':''}<div class="public-pagination"><button data-prev ${page===0?'disabled':''}>Previous</button><span>Page ${page+1}</span><button data-next ${titles.length<24?'disabled':''}>Next</button><button class="primary" data-browse-more>Recommend more</button></div>`;

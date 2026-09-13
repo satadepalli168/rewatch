@@ -18,7 +18,7 @@ export function mountMemberProfile(root,{db,user,catalog,esc,toast,targetId}){
  if(own){const result=await ownProfile(db,id);if(result.error)throw result.error;profile=result.data;}
  const result=await readProfile(db,id,page);if(result.error)throw result.error;
  if(!root.isConnected)return;
- if(own&&profile?.username&&!new URLSearchParams(location.search).has('edit-profile')){location.href=profilePath(profile.username);return;}
+ if(own&&profile?.username&&!new URLSearchParams(location.search).has('edit-profile')&&new URLSearchParams(location.search).get('panel')!=='account'){location.href=profilePath(profile.username);return;}
  if(result.data){profile={...profile,...result.data.profile};entries=result.data.entries;total=result.data.total;}
  const titleMap=new Map(catalog.map(m=>[m.id,m]));const missing=entries.map(e=>e.title_id).filter(id=>!titleMap.has(id));if(missing.length){for(const m of await loadSavedTitles(db,missing))titleMap.set(m.id,m);}if(!root.isConnected)return;
  if(!own&&profile?.username){location.href=profilePath(profile.username);return;}

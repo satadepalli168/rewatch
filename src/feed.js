@@ -23,6 +23,6 @@ export function swipeQueueAction(action){
 // Swipe is an intake queue: an existing rating or status ends intake across editions.
 export function untouchedTitles(catalog,library={}){
  const key=m=>m.tmdb_id?`${m.kind}:${m.tmdb_id}`:m.id;
- const touched=new Set(catalog.filter(m=>{const e=library[m.id]||{};return !!e.status||e.rating!=null||e.rewatch||e.rewatch_meter!=null;}).map(key));
+ const touched=new Set(catalog.filter(m=>{const e=library[m.id]||{};return !!e.status||e.rating>0||e.rewatch||e.rewatch_meter!=null;}).map(key));
  return catalog.filter(m=>!touched.has(key(m)));
 }

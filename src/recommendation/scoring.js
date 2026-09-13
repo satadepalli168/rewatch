@@ -1,7 +1,8 @@
+import {titleMoodFit} from '../title-mood-evidence.js';
 import {RECOMMENDATION_WEIGHTS as weights,RECOMMENDATION_CONFIG as config,clamp} from './config.js';
 import {normalizeMood,selectedMoodProfile} from './moods.js';
 export function qualityScore(movie,entry={}){
- if(entry.status==='watched'&&entry.rating!=null)return clamp(entry.rating/5);
+ if(entry.status==='watched'&&entry.rating>0)return clamp(entry.rating/5);
  const imdb=Number(movie.imdb_rating),imdbVotes=Number(movie.imdb_votes);
  const useImdb=imdb>=1&&imdb<=10&&imdbVotes>0;
  const rating=useImdb?imdb:Number(movie.vote_average),votes=useImdb?imdbVotes:Number(movie.vote_count);
@@ -17,7 +18,7 @@ export function scoreComponents(m,{filters,entry={},taste,existingScore,recent,n
  const text=String(m.overview||'').toLowerCase();const thematic=mood.themes.some(t=>text.includes(t))?.15:0;
  const runtime=mood.runtimePreference&&m.runtime?clamp((mood.runtimePreference-m.runtime)/100,-.3,.15):0;
  const exactTag=(m.moods||[]).map(normalizeMood).includes(normalizeMood(filters.mood))?.15:0;
- const moodFit=clamp(.4+genreFit*.3+thematic+runtime+exactTag+mood.familiarity*(familiar*.3+Math.max(0,affinity-.5)*.4));
+ const moodFit=titleMoodFit(m,filters.mood);
  const last=Date.parse(entry.last_watched_at||entry.lastWatchedAt||'');const justWatched=Number.isFinite(last)&&now-last>=0&&now-last<config.recentWatchDays*86400000;
  const quality=qualityScore(m,entry);
  const rich=clamp(taste.examples/config.richHistory);const personalTaste=clamp((.5+Math.tanh(existingScore/20)*.5)*.5+affinity*.5);
