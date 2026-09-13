@@ -98,7 +98,7 @@ let filters={service:'Any service',region:localStorage.getItem('rewatch-region')
 let reviewFilters={kind:'all',language:'Any language'},reviewSeen=[];
 let candidateCursor='',candidateDone=false,candidateRequest=null,candidateFilterKey='';
 const queueFingerprint=()=>JSON.stringify({filters:effectiveFilters(filters,reviewFilters),policy:languagePolicy(),interests:languageInterests(user?.id)});
-function persistFilters(){saveDiscoveryState(db,user?.id,filters,reviewFilters,()=>toast('Filters are saved on this device. Cloud sync failed; try again.'));}
+function persistFilters(){homeRequest=null;homePickId=null;saveDiscoveryState(db,user?.id,filters,reviewFilters,()=>toast('Filters are saved on this device. Cloud sync failed; try again.'));}
 let active=null,storyTitle=null,collectionTab='watched',collectionKind='movie',collectionSort='rating';
 const app=document.querySelector('#app');
 installIconHelp();
@@ -152,11 +152,11 @@ function render(){
 
  document.querySelector('link[rel="canonical"]')?.setAttribute('href','https://rewatch.world/');
  document.querySelector('meta[name="robots"]')?.setAttribute('content','index,follow');
- if(location.pathname.startsWith('/profile/')&&parseCreatorRoute(location.pathname,location.search)){app.innerHTML='<div id="creator-page-root"></div>';mountCreatorPage(app.firstElementChild,{db,user});return;}
- if(location.pathname.startsWith('/profile/')){app.innerHTML='<div id="social-profile-root"></div>';mountSocialProfile(app.firstElementChild,{db,user,allowed:access.allowed,onLogin:()=>{location.href='/login';},toast});return;}
+ if(location.pathname.startsWith('/profile/')&&parseCreatorRoute(location.pathname,location.search)){app.innerHTML='<div id="creator-page-root"></div>';mountCreatorPage(app.firstElementChild,{db,user});mountRouteNavigation();return;}
+ if(location.pathname.startsWith('/profile/')){app.innerHTML='<div id="social-profile-root"></div>';mountSocialProfile(app.firstElementChild,{db,user,allowed:access.allowed,onLogin:()=>{location.href='/login';},toast});mountRouteNavigation();return;}
  const entryHash=publicRoute(currentRoute())?currentRoute():authEntryRoute(currentRoute(),!!user&&access.allowed);
  if(entryHash!==currentRoute()){goRoute(entryHash,{replace:true,notify:false});view=viewFromHash();}
- if(currentRoute()!=='#login'&&publicRoute(currentRoute())&&!catalogLoading){mountPublicCinema(app,{db,catalog:preferredTitles(catalog),user,allowed:!!user&&access.allowed,library,save,login,esc,toast,onShare:shareStory,onWrite:openReview,onManage:openRecommendation,onInteraction:(type,id,context)=>{track('recommendation',id,{...context,placement:'browse',interaction:type}).catch(()=>{});},globalFilters:filters,onRecommend:titles=>backgroundRecommend([...new Map([...catalog,...titles].map(m=>[m.id,m])).values()],{ids:preferredTitles(titles).map(m=>m.id),filters,library,events,excluded:[]})});return;}
+ if(currentRoute()!=='#login'&&publicRoute(currentRoute())&&!catalogLoading){mountPublicCinema(app,{db,catalog:preferredTitles(catalog),user,allowed:!!user&&access.allowed,library,save,login,esc,toast,onShare:shareStory,onWrite:openReview,onManage:openRecommendation,onInteraction:(type,id,context)=>{track('recommendation',id,{...context,placement:'browse',interaction:type}).catch(()=>{});},globalFilters:filters,onRecommend:titles=>backgroundRecommend([...new Map([...catalog,...titles].map(m=>[m.id,m])).values()],{ids:preferredTitles(titles).map(m=>m.id),filters,library,events,excluded:[]})});mountRouteNavigation();return;}
  if(currentRoute()==='#login'||(!designPreview&&(!user||!access.allowed))){document.title='Login | Rewatch - Personal Cinemate';renderLogin();return;}
  if(view==='review'){let id;try{id=decodeURIComponent(currentRoute().slice('#review/'.length));}catch{toast('That title link is invalid.');}goRoute('/browse',{replace:true,notify:false});view='browse';render();if(id)openTitleStatus(id);return;}
  document.title=`${view==='discover'?'Home':'Your cinema'} | Rewatch - Personal Cinemate`;
@@ -517,4 +517,10 @@ async function hydrateQueue(){
 async function hydrateSearch(term,page){
  const key=JSON.stringify([term,page]);if(lastSearchRequest===key)return;lastSearchRequest=key;
  try{const rows=await searchCatalogPage(db,term,page);if(query!==term||searchPage!==page)return;catalog=[...new Map([...catalog,...rows].map(m=>[m.id,m])).values()];render();}catch{toast('Global search could not load. Please retry.');lastSearchRequest='';}
+}
+
+function mountRouteNavigation(){
+ if(!user||!access.allowed)return;
+ const nav=document.createElement('nav');nav.className='route-nav';nav.setAttribute('aria-label','Main navigation');
+ nav.innerHTML=[['home','Home','house'],['swipe','Swipe','gallery-horizontal-end'],['browse','Search','search'],['profile','Profile','user-round']].map(([path,label,glyph])=>`<a href="/${path}">${icon(glyph)}<span>${label}</span></a>`).join('');app.append(nav);createIcons({icons});
 }
