@@ -1,3 +1,4 @@
+import {matchesLanguageAccess,availableAudio} from './language-access.js';
 import {matchesTitleKind} from './title-category.js';
 import {buildTasteProfile} from './recommendation/taste-profile.js';
 import {scoreComponents,diversify} from './recommendation/scoring.js';
@@ -26,7 +27,7 @@ export function recommend(catalog, filters, library={}, events=[], excluded=[], 
  const hidden=hiddenTitleKeys(tasteCatalog,library),recent=recentRecommendationKeys(tasteCatalog,events,now);
  const feedbackMatch=feedbackTaste(tasteCatalog,events,filters,library);
  const favoriteFilms=tasteCatalog.map(movie=>({movie,moments:(library[movie.id]?.director_cuts||[]).filter(c=>c.starred&&!c.removed&&!c.do_not_recommend&&!c.catalog_unavailable)})).filter(f=>f.moments.length&&!library[f.movie.id]?.journal_removed&&!library[f.movie.id]?.feed_hidden&&library[f.movie.id]?.status!=='never');
- const ranked=catalog.filter(m=>isReleased(m,new Date(now))&&!hidden.has(titleKey(m))&&availableOn(m,filters.service,filters.region)&&!excluded.includes(m.id)&&feedEligible(library[m.id],now)&&library[m.id]?.rewatch_meter!==1&&!(library[m.id]?.rating!=null&&library[m.id].rating<=2.5)).filter(m=>(filters.genre==='Any genre'||m.genres.includes(filters.genre))&&(filters.language==='Any language'||m.language===filters.language)&&matchesTitleKind(m,filters.kind)&&(!filters.time||m.runtime!=null&&m.runtime<=Number(filters.time))).map(m=>{
+ const ranked=catalog.filter(m=>isReleased(m,new Date(now))&&!hidden.has(titleKey(m))&&availableOn(m,filters.service,filters.region)&&!excluded.includes(m.id)&&feedEligible(library[m.id],now)&&library[m.id]?.rewatch_meter!==1&&!(library[m.id]?.rating!=null&&library[m.id].rating<=2.5)).filter(m=>(filters.genre==='Any genre'||m.genres.includes(filters.genre))&&matchesLanguageAccess(m,filters.language)&&matchesTitleKind(m,filters.kind)&&(!filters.time||m.runtime!=null&&m.runtime<=Number(filters.time))).map(m=>{
   const reasons=[];const feedbackScore=feedbackMatch(m);let score=feedbackScore;const learnedScore=learned.score(m);score+=learnedScore;if(learnedScore>1)reasons.push('Matches patterns learned from your feedback');const browsing=browseMatch(m);if(browsing){score+=browsing;reasons.push('Matches films you explored in Browse');}if(feedbackScore>0)reasons.push('Similar to suggestions you marked right');
   if(feedbackScore<0)reasons.push('Avoids patterns from picks you said weren’t right');
   if(m.moods?.includes(filters.mood)){score+=3;reasons.push(`Fits your ${filters.mood.toLowerCase()} mood`);}

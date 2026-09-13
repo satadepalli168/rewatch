@@ -1,6 +1,8 @@
+import {refreshLanguagePolicy,matchesLanguageAccess} from '../../../src/language-access.js';
 // Keyset pagination avoids expensive exact counts and growing OFFSET scans.
-const columns='music_directors,producers,studios,editors,show_discovery_links,id,tmdb_id,imdb_id,imdb_rating,imdb_votes,videos,trailer_url,push_to_announcement,weekly_featured,review_enabled,premiere_date,visibility,title,release_date,year,kind,language,original_language,edition_type,edition_source,audio_languages,spoken_languages,runtime,genres,moods,director,cast,poster,backdrop,overview,source_url,providers,deleted_at';
+const columns='audio_language_source,music_directors,producers,studios,editors,show_discovery_links,id,tmdb_id,imdb_id,imdb_rating,imdb_votes,videos,trailer_url,push_to_announcement,weekly_featured,review_enabled,premiere_date,visibility,title,release_date,year,kind,language,original_language,edition_type,edition_source,audio_languages,spoken_languages,runtime,genres,moods,director,cast,poster,backdrop,overview,source_url,providers,deleted_at';
 export async function loadTitleCatalog(db,{firstPageOnly=false}={}){
+ await refreshLanguagePolicy(db);
  const rows=[];let cursor=null;
  for(;;){
   let query=db.from('titles').select(columns).is('deleted_at',null).eq('visibility','public').order('id').limit(1000);
@@ -13,10 +15,11 @@ export async function loadTitleCatalog(db,{firstPageOnly=false}={}){
   if(next===cursor)throw new Error('Catalog pagination did not advance. Please retry.');
   cursor=next;
  }
- return [...new Map(rows.map(row=>[row.id,row])).values()];
+ return [...new Map(rows.map(row=>[row.id,row])).values()].filter(m=>matchesLanguageAccess(m));
 }
 
 export async function loadSavedTitles(db,ids){
- const rows=[];for(let offset=0;offset<ids.length;offset+=100){const {data,error}=await db.from('titles').select(columns).in('id',ids.slice(offset,offset+100)).is('deleted_at',null).eq('visibility','public');if(error)throw error;rows.push(...data);}return rows;
+ await refreshLanguagePolicy(db);
+ const rows=[];for(let offset=0;offset<ids.length;offset+=100){const {data,error}=await db.from('titles').select(columns).in('id',ids.slice(offset,offset+100)).is('deleted_at',null).eq('visibility','public');if(error)throw error;rows.push(...data);}return rows.filter(m=>matchesLanguageAccess(m));
 }
-export async function loadTitleById(db,id){const {data,error}=await db.from('titles').select(columns).eq('id',id).is('deleted_at',null).eq('visibility','public').maybeSingle();if(error)throw error;return data;}
+export async function loadTitleById(db,id){await refreshLanguagePolicy(db);const {data,error}=await db.from('titles').select(columns).eq('id',id).is('deleted_at',null).eq('visibility','public').maybeSingle();if(error)throw error;return data&&matchesLanguageAccess(data)?data:null;}
