@@ -1,4 +1,4 @@
-export const profileSections=['watched','reviews','following','followers','watchlist','favorites','interested'];
+export const profileSections=['watched','reviews','following','followers','watchlist','favorites','interested','creators'];
 export const normalizeUsername=value=>String(value||'').trim().toLowerCase();
 const reserved=new Set(['admin','login','signup','profile','api','settings','support','home','browse','swipe','null','undefined']);
 export function validUsername(value){return /^[a-z][a-z0-9_]{2,29}$/.test(value)&&!reserved.has(value);}
