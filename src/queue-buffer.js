@@ -1,6 +1,6 @@
 import {matchesTitleKind} from './title-category.js';
 import {availableOn} from './streaming.js';
-import {feedEligible,untouchedTitles} from './feed.js';
+import {feedEligible,swipeStatusTitles} from './feed.js';
 import {matchesDiscoveryFilters} from './discovery-filters.js';
 import {matchesLanguageAccess} from './language-access.js';
 import {hiddenTitleKeys,titleKey} from './recommendation-feedback.js';
@@ -11,9 +11,9 @@ export class QueueBuffer {
  consume(id){this.rows=this.rows.filter(m=>m.id!==id);}
  visible(catalog,library,excluded,filters){
   if(this.key!==JSON.stringify(filters))return [];
-  const allowed=new Set(untouchedTitles(catalog,library).map(m=>m.id));
+  const allowed=new Set(swipeStatusTitles(catalog,library,filters.swipeStatus).map(m=>m.id));
   const hidden=hiddenTitleKeys(catalog,library);
-  return this.rows.filter(m=>allowed.has(m.id)&&!hidden.has(titleKey(m))&&!excluded.includes(m.id)&&feedEligible(library[m.id])&&matchesLanguageAccess(m)&&matchesDiscoveryFilters(m,filters)&&matchesTitleKind(m,filters.kind)&&availableOn(m,filters.service,filters.region)&&(!filters.time||m.runtime&&m.runtime<=Number(filters.time)));
+  return this.rows.filter(m=>allowed.has(m.id)&&(filters.swipeStatus||(!hidden.has(titleKey(m))&&!excluded.includes(m.id)&&feedEligible(library[m.id])))&&matchesLanguageAccess(m)&&matchesDiscoveryFilters(m,filters)&&matchesTitleKind(m,filters.kind)&&availableOn(m,filters.service,filters.region)&&(!filters.time||m.runtime&&m.runtime<=Number(filters.time)));
  }
 }
 

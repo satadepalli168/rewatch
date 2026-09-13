@@ -26,3 +26,5 @@ export function untouchedTitles(catalog,library={}){
  const touched=new Set(catalog.filter(m=>{const e=library[m.id]||{};return !!e.status||e.rating>0||e.rewatch||e.rewatch_meter!=null;}).map(key));
  return catalog.filter(m=>!touched.has(key(m)));
 }
+
+export function swipeStatusTitles(catalog,library={},status=''){if(!status)return untouchedTitles(catalog,library);return catalog.filter(m=>status==='all'||(status==='never'?(library[m.id]?.status==='never'||library[m.id]?.feed_hidden):library[m.id]?.status===status));}

@@ -1,12 +1,13 @@
 import {setLanguagePolicy} from './language-access.js';
 import {matchesDiscoveryFilters} from './discovery-filters.js';
 import {recommend} from './recommend.js';
-import {untouchedTitles} from './feed.js';
+import {swipeStatusTitles} from './feed.js';
 let catalog=[];
 self.onmessage=({data:d})=>{try{if(d.languagePolicy)setLanguagePolicy(d.languagePolicy);
  if(d.catalog)catalog=d.catalog;
  const ids=d.ids?new Set(d.ids):null;
- const candidates=d.swipe?untouchedTitles(catalog,d.library).filter(m=>(!ids||ids.has(m.id))&&matchesDiscoveryFilters(m,d.filters)):ids?catalog.filter(m=>ids.has(m.id)):catalog;
- let picks=recommend(candidates,d.filters,d.library,d.events,d.excluded,d.now,catalog);
+ const candidates=d.swipe?swipeStatusTitles(catalog,d.library,d.filters.swipeStatus).filter(m=>(!ids||ids.has(m.id))&&matchesDiscoveryFilters(m,d.filters)):ids?catalog.filter(m=>ids.has(m.id)):catalog;
+ const revisit=d.swipe&&d.filters.swipeStatus;
+ let picks=recommend(candidates,d.filters,revisit?{}:d.library,d.events,revisit?[]:d.excluded,d.now,catalog);
  self.postMessage({id:d.id,picks:picks.map(({id,score,reasons})=>({id,score,reasons}))});
  }catch(error){self.postMessage({id:d.id,error:error.message});}};
