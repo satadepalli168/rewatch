@@ -52,15 +52,15 @@ export function drawStory({movie,entry,excerpt,theme,poster,logo,reviewLines,pag
  const rounded=(x,y,w,h,r,color)=>{c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();};
  rounded(64,176,952,1548,44,panel);
  if(logo)c.drawImage(logo,112,232,68,68);
- c.fillStyle=ink;c.font='bold 60px sans-serif';c.fillText('rewatch.',200,286);
- c.font='22px sans-serif';c.fillStyle=muted;c.fillText('PERSONAL CINEMATE',200,324);
+ c.fillStyle=ink;c.font='bold 59px sans-serif';c.fillText('rewatch.',200,286);
+ c.font='21px sans-serif';c.fillStyle=muted;c.fillText('PERSONAL CINEMATE',200,324);
  c.fillStyle=accent;c.fillRect(112,369,856,3);
  rounded(112,420,322,483,20,dark?'#30333b':'#e8e0d6');
  if(poster){c.save();c.beginPath();c.roundRect(112,420,322,483,20);c.clip();const scale=Math.max(322/poster.width,483/poster.height),w=poster.width*scale,h=poster.height*scale;c.drawImage(poster,112+(322-w)/2,420+(483-h)/2,w,h);c.restore();}
- else {c.fillStyle=muted;c.font='24px sans-serif';c.fillText('POSTER UNAVAILABLE',134,665);}
- c.fillStyle=accent;c.font='bold 23px sans-serif';wrapStoryText('Here is my rewatch review of this film',t=>c.measureText(t).width,460,2).lines.forEach((line,i)=>c.fillText(line,478,430+i*30));
- c.fillStyle=ink;c.font='bold 48px sans-serif';wrapStoryText(movie.title,t=>c.measureText(t).width,460,3).lines.forEach((l,i)=>c.fillText(l,478,513+i*59));
- c.fillStyle=muted;c.font='24px sans-serif';
+ else {c.fillStyle=muted;c.font='23px sans-serif';c.fillText('POSTER UNAVAILABLE',134,665);}
+ c.fillStyle=accent;c.font='bold 22px sans-serif';wrapStoryText('Here is my rewatch review of this film',t=>c.measureText(t).width,460,2).lines.forEach((line,i)=>c.fillText(line,478,430+i*30));
+ c.fillStyle=ink;c.font='bold 47px sans-serif';wrapStoryText(movie.title,t=>c.measureText(t).width,460,3).lines.forEach((l,i)=>c.fillText(l,478,513+i*59));
+ c.fillStyle=muted;c.font='23px sans-serif';
  const metadata=[
   [movie.language||'Language unavailable',675,1],
   [`Genre: ${(movie.genres||[]).join(' · ')||'Unavailable'}`,716,2],
@@ -68,10 +68,10 @@ export function drawStory({movie,entry,excerpt,theme,poster,logo,reviewLines,pag
   [`Release: ${movie.release_date||movie.year||'Unavailable'}`,880,1]
  ];
  for(const [text,y,maxLines] of metadata)wrapStoryText(text,t=>c.measureText(t).width,458,maxLines).lines.forEach((line,i)=>c.fillText(line,478,y+i*30));
- c.fillStyle=accent;c.font='bold 34px sans-serif';c.fillText(entry.rating?`Rating: ${entry.rating}/5 stars`:'Rating: Not rated',112,970);
- c.fillStyle=ink;c.font='40px sans-serif';const review=reviewLines?{lines:reviewLines,truncated:false}:wrapStoryText(excerpt.trim()||'A story for my next movie night.',t=>c.measureText(t).width,856,11);review.lines.forEach((l,i)=>c.fillText(l,112,1070+i*47));
- c.fillStyle=accent;c.fillRect(112,1624,72,4);c.font='bold 28px sans-serif';c.fillText(`Part ${page} of ${total}${page>1?" · Continued": ""}${page<total?" · Cont. →":""}`,112,1682);
- c.fillStyle=muted;c.font='bold 32px sans-serif';c.textAlign='center';c.fillText('rewatch.world',540,1786);c.font='24px sans-serif';c.fillText('Read the full review'+(profileUrl?' on my profile':''),540,1832);c.font='22px sans-serif';c.fillText((profileUrl||storyLink(movie.id)).replace('https://','').split('?')[0],540,1872,952);c.textAlign='left';
+ c.fillStyle=accent;c.font='bold 33px sans-serif';c.fillText(entry.rating?`Rating: ${entry.rating}/5 stars`:'Rating: Not rated',112,970);
+ c.fillStyle=ink;c.font='39px sans-serif';const review=reviewLines?{lines:reviewLines,truncated:false}:wrapStoryText(excerpt.trim()||'A story for my next movie night.',t=>c.measureText(t).width,856,11);review.lines.forEach((l,i)=>c.fillText(l,112,1070+i*47));
+ c.fillStyle=accent;c.fillRect(112,1624,72,4);c.font='bold 27px sans-serif';c.fillText(`Part ${page} of ${total}${page>1?" · Continued": ""}${page<total?" · Cont. →":""}`,112,1682);
+ c.fillStyle=muted;c.font='bold 31px sans-serif';c.textAlign='center';c.fillText('rewatch.world',540,1786);c.font='23px sans-serif';c.fillText('Read the full review'+(profileUrl?' on my profile':''),540,1832);c.font='21px sans-serif';c.fillText((profileUrl||storyLink(movie.id)).replace('https://','').split('?')[0],540,1872,952);c.textAlign='left';
  return {canvas,truncated:review.truncated};
 }
 
@@ -92,7 +92,7 @@ export async function openStoryShare({movie,entry,catalog=[],theme='dark',profil
  function showPage(){preview.src=objectUrls[pageIndex];preview.alt=`Review image · Part ${pageIndex+1} of ${files.length}`;pager.innerHTML=files.map((_,i)=>`<button type="button" data-part="${i}" aria-pressed="${i===pageIndex}">Part ${i+1}</button>`).join('');pager.querySelectorAll('[data-part]').forEach(button=>button.onclick=()=>{pageIndex=Number(button.dataset.part);showPage();});download.textContent=`Download part ${pageIndex+1}`;share.textContent=`Share part ${pageIndex+1}`;}
  async function update(){const request=++version;files=[];download.disabled=true;share.disabled=true;dialog.querySelector('[data-download-all]').disabled=true;pager.innerHTML='';dialog.querySelectorAll('[data-theme]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.theme===currentTheme)));
  try{const [poster,logo]=await images;if(closed||request!==version)return;
- const measure=document.createElement('canvas').getContext('2d');measure.font='40px sans-serif';const pages=paginateStoryText(savedReview.trim()||'A story for my next movie night.',t=>measure.measureText(t).width,856);const generated=[];
+ const measure=document.createElement('canvas').getContext('2d');measure.font='39px sans-serif';const pages=paginateStoryText(savedReview.trim()||'A story for my next movie night.',t=>measure.measureText(t).width,856);const generated=[];
  for(let i=0;i<pages.length;i++){
  const {canvas}=drawStory({movie,entry,excerpt:savedReview,theme:currentTheme,poster,logo,reviewLines:pages[i],page:i+1,total:pages.length,profileUrl});
  const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('Image failed')),'image/png'));if(closed||request!==version)return;

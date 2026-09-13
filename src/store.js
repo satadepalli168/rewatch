@@ -37,7 +37,7 @@ export async function save(id,patch,{optimistic=false}={}){
  if(Object.hasOwn(patch,'storyboard'))patch={...patch,storyboard:normalizeStoryboard(patch.storyboard)};
  const value={...applyTastePatch(library[id]||{},patch),title_id:id};
  const stored=await commitOptimistic({state:library,id,value,optimistic,persist:async()=>{
-  if(user){const persisted={...value,director_cuts:await persistMusicMoments(db,value.director_cuts||[])};const {error}=await writeLibrary(db,user.id,persisted);if(error)throw error;value.director_cuts=persisted.director_cuts;}
+  if(user){const persisted={...value,director_cuts:await persistMusicMoments(db,value.director_cuts||[])};const {data,error}=await writeLibrary(db,user.id,persisted);if(error)throw error;if(data)value.review_updated_at=data.review_updated_at;value.director_cuts=persisted.director_cuts;}
   else localStorage.setItem('rewatch-demo-library',JSON.stringify({...library,[id]:value}));
   return {...value,director_cuts:(value.director_cuts||[]).map(hydrateMusicMoment)};
  }});

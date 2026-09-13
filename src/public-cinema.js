@@ -53,7 +53,7 @@ export function mountPublicCinema(root,{db,catalog,user,allowed,library,save,log
  const localReviews=()=>JSON.parse(localStorage.getItem('rewatch-demo-public-reviews')||'[]');
  const bindImages=()=>createIcons(); // Global capture handler covers asynchronous posters too.
  async function browse(){
-  body.innerHTML=`<section class="public-intro"><div class="eyebrow">SOME STORIES DESERVE ANOTHER WATCH</div><h1>Find your next<br><em>great story.</em></h1><p>Fresh recommendations each visit, shaped by the titles you explore and search for. Open Your Take to rate or save a title.</p></section><form id="public-search-form" class="public-search discovery-search"><label>Find a movie or show<input type="search" name="title" placeholder="Search for a movie or show…" aria-label="Search movies and shows"></label>${discoveryFilterFields(catalog,discoveryFilters,esc)}<button class="primary" type="submit">Search →</button></form><div id="public-results" aria-live="polite"></div>`;
+  body.innerHTML=`<section class="public-intro"><div class="eyebrow">SOME STORIES DESERVE ANOTHER WATCH</div><h1>Find your next<br><em>great story.</em></h1><p>Fresh recommendations each visit, shaped by the titles you explore and search for. Open Your Take to rate or save a title.</p></section><form id="public-search-form" class="public-search discovery-search"><label>Find a movie or show<input type="search" name="title" placeholder="Search for a movie or show…" aria-label="Search movies and shows"></label><button class="primary" type="submit">Search →</button></form><div id="public-results" aria-live="polite"></div>`;
   const form=body.querySelector('form'),results=body.querySelector('#public-results');
   async function load(){const n=++version;results.innerHTML='<p>Finding stories…</p>';try{
    let titles;
@@ -65,7 +65,7 @@ export function mountPublicCinema(root,{db,catalog,user,allowed,library,save,log
    results.querySelector('[data-browse-more]').onclick=()=>{onInteraction('browse_impression',null,{title_ids:visibleTitles});visibleTitles.forEach(id=>seenTitles.add(id));recommendMode=true;search='';form.elements.title.value='';page=0;load();};
    results.querySelector('[data-prev]').onclick=()=>{page--;load();};results.querySelector('[data-next]').onclick=()=>{page++;load();};bindImages();
   }catch{if(current(n))results.innerHTML='<p role="alert">The catalog could not load. Please try searching again.</p>';}}
-  const update=()=>{clearTimeout(timer);page=0;recommendMode=false;seenTitles.clear();search=form.elements.title.value.trim();language=form.elements.language.value;discoveryFilters=Object.fromEntries(['category','language','yearFrom','yearTo','genre','imdbRating'].map(key=>[key,form.elements[key].value]));if(search.length>=2){const ids=searchMovies(catalog,search,{language,titlesOnly:true}).slice(0,5).map(m=>m.id);if(ids.length)onInteraction('browse_search',null,{title_ids:ids});}load();};
+  const update=()=>{clearTimeout(timer);page=0;recommendMode=false;seenTitles.clear();search=form.elements.title.value.trim();language='';discoveryFilters={...globalFilters};if(search.length>=2){const ids=searchMovies(catalog,search,{language,titlesOnly:true}).slice(0,5).map(m=>m.id);if(ids.length)onInteraction('browse_search',null,{title_ids:ids});}load();};
   form.onsubmit=e=>{e.preventDefault();update();};form.elements.title.oninput=()=>{clearTimeout(timer);timer=setTimeout(update,250);};form.querySelectorAll('[data-discovery-filter]').forEach(select=>select.onchange=update);load();
  }
  async function film(){
