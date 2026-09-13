@@ -40,4 +40,22 @@ Existing dirty application, recommendation, profile, catalog, documentation and 
 - `git diff --check` passed.
 - Interactive browser QA is unavailable: Computer Use returned `No browser is available`. Publication verification uses HTTP responses, deployed asset hashes and Vercel READY state; it must not be represented as a visual browser test.
 
-Deployment and source-control verification will be recorded after publication.
+## Publication evidence
+
+- Source commit: `2fda6b9e8964eefc61d6d7c9f200f50599e525f8`, pushed successfully to `origin/codex/profiles-anime-release` (no force push). This includes existing application changes along with the simplification; `git show --stat 2fda6b9` lists all 75 committed files.
+- Vercel project: `prj_6hItFNC8xsaiVl7WDJIKuClcafyy`, team `team_VhQ5rzBjbCTxz1GXFrncZj9d`.
+- Production deployment: `dpl_AuK5LHH2vwj8tgAvCyK9tjF125mY`, verified **READY**, no alias error.
+- Live URL: https://rewatch.world
+- Immutable deployment URL: https://rewatch-dsw0pjx87-sai-eshwar-tadepallis-projects.vercel.app
+- Deployment used the authorized connector’s 19-file manifest: the locally built `dist`, existing API handlers and their runtime dependencies. No secret keys or local environment files were uploaded; the compiled client retains its normal public Supabase configuration. Vercel packaged three Node.js API functions and completed deployment.
+- Live `/build-info.json` returns the exact source commit. Live HTML is byte-identical to `dist/index.html`. SHA-256 matched for `index-pIODnis3.js`, `index-BN_rE6RE.css`, `recommendation-worker-F3WmGLZG.js`, and `vendor-C9YLuWZD.js`.
+- `/`, `/home`, `/storyboard`, `/cuts`, and `/admin/features` return the SPA shell (HTTP 200). These HTTP checks do **not** establish authorization; feature authorization is verified separately by RPC/trigger tests. The shell contains no member data. Protected routes render only after client access and authenticated RPC checks.
+- Existing API validations remain live: `/api/music` → 400; `/api/releases?region=XX` → 400; GET `/api/support` → 405. Support delivery is still unconfigured as in the existing implementation; no messages were sent.
+- Supabase recorded migration versions `20260913061119` (`feature_access_privacy`) and `20260913061350` (`feature_access_selected_users`). Only these two migrations were applied for this release; preserved historical SQL scripts were not re-applied.
+- Final data verification: library, profiles, preferences and follows all unchanged; empty feature role/user lists verified again after publication.
+
+## Limitations and remaining state
+
+No deployment, database or Git blocker remains. Interactive desktop/mobile and signed-in browser visual checks could not run because the session has no available browser. Database role and mutation tests use rollback fixtures rather than real user role changes. All 199 JavaScript tests passed under the documented local Node compatibility setup.
+
+The existing `tmp/` directory remains untracked and untouched. The final report is committed separately from the deployed application commit; this documentation-only update does not change deployed assets.
