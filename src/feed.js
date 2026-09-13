@@ -27,4 +27,4 @@ export function untouchedTitles(catalog,library={}){
  return catalog.filter(m=>!touched.has(key(m)));
 }
 
-export function swipeStatusTitles(catalog,library={},status=''){if(!status)return untouchedTitles(catalog,library);return catalog.filter(m=>status==='all'||(status==='never'?(library[m.id]?.status==='never'||library[m.id]?.feed_hidden):library[m.id]?.status===status));}
+export function swipeStatusTitles(catalog,library={},status=''){if(!Array.isArray(status)){if(!status)return untouchedTitles(catalog,library);status=status==='all'?['new','watchlist','watched','never','unwatched']:[status];}const fresh=new Set(status.includes('new')?untouchedTitles(catalog,library).filter(m=>feedEligible(library[m.id])).map(m=>m.id):[]);return catalog.filter(m=>fresh.has(m.id)||status.some(value=>value==='never'?(library[m.id]?.status==='never'||library[m.id]?.feed_hidden):value!=='new'&&library[m.id]?.status===value));}
