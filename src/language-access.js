@@ -1,9 +1,9 @@
 // One eligibility rule. Array order is editorial release metadata, never ranking.
-const key=value=>String(value??'').trim().toLowerCase();
+import {languageKey as key,isKnownAudio} from './language-names.js';
 export function availableAudio(title){
  const audio=Array.isArray(title.audio_languages)?title.audio_languages:[];
  const values=audio.length?audio:[title.original_language|| (title.edition_type==='dubbed'?'':title.language)];
- return [...new Set(values.map(key).filter(v=>v&&v!=='unknown'))];
+ return [...new Set(values.map(key).filter(isKnownAudio))];
 }
 let policy={all:true,languages:[]};
 export const languagePolicy=()=>policy;
