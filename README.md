@@ -7,6 +7,7 @@ A movie and show journal with mood-based discovery, related-title recommendation
 - [Complete app guide](docs/APP-GUIDE.md): features, architecture, setup, data model, APIs, testing, and operations.
 - [Backend module guide](backend/README.md): feature boundaries and how to add an API.
 - [Master catalog](docs/catalog-structure.md): title identities and shared artwork.
+- [Deployment runbook](docs/DEPLOYMENT.md): production accounts, environment variables, release checks, and rollback.
 - [Live app](https://rewatch.world/)
 
 ## Local development
