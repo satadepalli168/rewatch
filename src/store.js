@@ -17,6 +17,26 @@ export async function refreshAccess(){if(!db||!user)return access;const {data,er
 export async function setEnrollment(enabled){if(!db||access.role!=='admin')throw new Error('Admin access required.');const {error}=await updateEnrollment(db,enabled);if(error)throw error;await refreshAccess();}
 
 export let library={}; export let events=[];
+const signalSessionId=crypto.randomUUID();
+function recommendationSignal(type,id,context){
+ const signals=[],add=(eventType,value=null)=>signals.push({event_type:eventType,session_id:context.session_id||signalSessionId,title_id:id||null,value,position:context.position??null,request_id:context.request_id||null,context});
+ if(type==='recommendation'&&context.interaction==='swipe_impression')add('impression');
+ if(type==='recommendation'&&context.interaction==='swipe_dwell')add('dwell',context.dwell_ms);
+ if(type==='recommendation'&&context.interaction==='request_complete'){add('request');if(context.mood)add('session_mood');}
+ if(type==='recommendation_skip')add('skip');
+ if(type==='rewatch_saved')add('rewatch');
+ if(type==='journal_update'&&context.swipe_action==='interested')add('swipe_interested');
+ if(type==='journal_update'&&context.swipe_action==='hide')add('swipe_not_interested');
+ if(type==='journal_update'&&context.status==='watchlist')add('watchlist');
+ if(type==='journal_update'&&Number(context.rewatch_meter)>0)add('rewatch',Number(context.rewatch_meter));
+ if(type==='journal_update'&&Number(context.rating)>0)add('rating',Number(context.rating));
+ return signals;
+}
+export function recordRecommendationSignal(eventType,titleId=null,context={},value=null){
+ if(!user||!access.allowed||!db)return;
+ const signal={event_type:eventType,session_id:context.session_id||signalSessionId,title_id:titleId,value,position:context.position??null,request_id:context.request_id||null,context};
+ void db.rpc('record_recommendation_signal',{signal}).then(()=>{});
+}
 function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}}
 export async function initialize(){
  if(db){const {data,error}=await db.auth.getSession();if(error)throw error;user=data.session?.user||null;}
@@ -43,7 +63,7 @@ export async function save(id,patch,{optimistic=false}={}){
  }});
  if(user)void writeDeviceCache(user.id,'library',library);return stored;
 }
-export async function track(type,id,context={}){if(user&&!access.allowed)throw new Error('This Google account does not have access.');const event={id:crypto.randomUUID(),type,title_id:id,context,created_at:new Date().toISOString()};if(user){const {error}=await writeActivity(db,user.id,event);if(error)throw error;}else localStorage.setItem('rewatch-demo-events',JSON.stringify([...events,event]));events.push(event);}
+export async function track(type,id,context={}){if(user&&!access.allowed)throw new Error('This Google account does not have access.');const event={id:crypto.randomUUID(),type,title_id:id,context,created_at:new Date().toISOString()};if(user){const {error}=await writeActivity(db,user.id,event);if(error)throw error;for(const signal of recommendationSignal(type,id,context))recordRecommendationSignal(signal.event_type,signal.title_id,signal.context,signal.value);}else localStorage.setItem('rewatch-demo-events',JSON.stringify([...events,event]));events.push(event);}
 export async function login(){
  if(!db)throw new Error('Google sign-in will be available once the new Supabase project is connected.');
  sessionStorage.setItem('rewatch-signing-in','1');

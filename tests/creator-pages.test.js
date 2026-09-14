@@ -16,7 +16,7 @@ test('each creator card is a real escaped link with explicit counts',()=>{
 });
 test('work rendering preserves separate edition ratings and escapes reviews, no private notes or music for visitors',()=>{
  const work={id:'film',title:'<Film>',rewatch:true,in_collection:true,editions:[{id:'film',rating:0.25,language:'Telugu',status:'watched',review:'<script>bad</script>',music:[{type:'Song',title:'My song',note:'PRIVATE NOTE'}]},{id:'dub',rating:4.75,language:'Hindi',status:'watchlist',music:[]}]};
- const html=creatorWork(work);assert.match(html,/Rated 0.25 \/ 5/);assert.match(html,/Rated 4.75 \/ 5/);assert.match(html,/Shared Rewatch Review/);assert.ok(!html.includes('<script>'));assert.ok(!html.includes('My song'));
+ const html=creatorWork(work);assert.match(html,/Rated 0.25 \/ 5/);assert.match(html,/Rated 4.75 \/ 5/);assert.match(html,/Shared Review/);assert.ok(!html.includes('<script>'));assert.ok(!html.includes('My song'));
  const own=creatorWork(work,{own:true});assert.match(own,/My song/);assert.ok(!own.includes('PRIVATE NOTE'));
  assert.ok(!creatorWork({...work,editions:[{id:'film',rating:0,music:[]}]}).includes('Rated 0'));
 });

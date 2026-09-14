@@ -1,6 +1,6 @@
 # Reviews, mentions, and ratings
 
-Shared story images use “Here is my rewatch review of this film,” then the title, numeric rating, and review paragraphs. The separate rewatch verdict is still used for existing recommendation preferences and publication validation, but is not the headline of the shared image.
+Shared story images use “Here is my review of this film,” then the title, numeric rating, and review paragraphs. The separate rewatch verdict is still used for existing recommendation preferences and publication validation, but is not the headline of the shared image.
 
 Review and share editors suggest available cast/director/crew names after @. Names use searchable handles such as @EmmaStone; missing names can be entered as #Name. Hashtags support Unicode letters and combining marks, including Telugu. Mentions are catalog labels, not verified social accounts or notifications. Clickable links are available in rendered reviews; exported PNGs contain plain text.
 

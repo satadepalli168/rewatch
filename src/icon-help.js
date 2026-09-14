@@ -2,7 +2,7 @@ const descriptions={
  'Refresh catalog and journal':'Reload your catalog, journal, and saved preferences.',
  'Switch theme':'Switch between light and dark appearance.',
  'Account':'View your account options.',
- 'Write a Rewatch Review':'Write or edit your Rewatch Review in the full-page editor.',
+ 'Write a Review':'Write or edit your Review in the full-page editor.',
  'Toggle rewatch':'Add or remove this title from your rewatch favorites.',
  'Rate this title':'Choose a rating from 0.25 to 5 and update your watch status.',
  'Save to my journal':'Save this title to your collection and journal.',
