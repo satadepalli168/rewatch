@@ -25,4 +25,4 @@ Never put server-only credentials in `VITE_*` variables. Rewatch uses its own Su
 
 ## Current release
 
-Rewatch includes multi-title vibes, profile post layouts, pinned profile highlights, comments, and an in-app visual guide.
+Rewatch includes multi-title vibes, profile post layouts, pinned profile highlights, comments, and an in-app visual guide. Production operations are recorded in the deployment runbook.
