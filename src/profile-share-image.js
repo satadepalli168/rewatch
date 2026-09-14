@@ -12,7 +12,7 @@ export async function shareProfileImage(profile,stats,data={}){
  const lines=(value,x,y,size,width,count)=>{c.font=`${size}px sans-serif`;c.fillStyle='#cecbd1';wrapStoryText(value,t=>c.measureText(t).width,width,count).lines.forEach((line,i)=>c.fillText(line,x,y+i*(size+9)));};
  text('rewatch.world',64,104,46,'#ff9868',true);text(profile.display_name,64,204,54,'#fff',true);text('@'+profile.username,64,255,28,'#aaa5ae');
  lines(profile.bio||'My films. My stories. My rewatches.',64,307,25,936,2);
- [['watched','Watched'],['reviews','Reviews'],['followers','Followers'],['following','Following']].forEach(([key,label],i)=>{text(stats?.[key]||0,64+i*240,425,38,'#fff',true);text(label,64+i*240,467,23,'#aaa5ae');});
+ [['watched','Watched'],['reviews','Rewatch Reviews'],['followers','Followers'],['following','Following']].forEach(([key,label],i)=>{text(stats?.[key]||0,64+i*240,425,38,'#fff',true);text(label,64+i*240,467,23,'#aaa5ae');});
  text('A glimpse of my collection',64,550,30,'#ff9868',true);
  titles.forEach((m,i)=>{const x=64+(i%3)*320,y=584+Math.floor(i/3)*355;c.fillStyle='#25262c';c.fillRect(x,y,296,285);if(images[i]){const img=images[i],scale=Math.max(296/img.width,285/img.height);c.save();c.beginPath();c.rect(x,y,296,285);c.clip();c.drawImage(img,x+(296-img.width*scale)/2,y,img.width*scale,img.height*scale);c.restore();}else{text('Poster unavailable',x+18,y+150,22,'#aaa5ae',false,260);}text(m.title,x,y+317,21,'#fff',true,296);});
  if(!titles.length)lines('My next favorite story is waiting.',64,650,32,936,2);
