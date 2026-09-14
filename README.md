@@ -7,7 +7,7 @@ A movie and show journal with mood-based discovery, related-title recommendation
 - [Complete app guide](docs/APP-GUIDE.md): features, architecture, setup, data model, APIs, testing, and operations.
 - [Backend module guide](backend/README.md): feature boundaries and how to add an API.
 - [Master catalog](docs/catalog-structure.md): title identities and shared artwork.
-- [Live app](https://rewatch-opal.vercel.app/)
+- [Live app](https://rewatch.world/)
 
 ## Local development
 
@@ -21,3 +21,7 @@ npm run build
 ```
 
 Never put server-only credentials in `VITE_*` variables. Rewatch uses its own Supabase project; do not apply its migrations to VyKnotEsh.
+
+## Current release
+
+Rewatch includes multi-title vibes, profile post layouts, pinned profile highlights, comments, and an in-app visual guide.
