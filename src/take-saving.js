@@ -4,7 +4,12 @@ export function takeSavingMarkup(){
  return `<div class="popcorn-stage" aria-hidden="true"><div class="popcorn-bowl">${kernels}</div></div><h1>Saving your take…</h1><p>Popcorn’s popping while we keep your rating and review together.</p>`;
 }
 
-export function showTakeSaving({minMs=720}={}){
+function paint(){
+ return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+}
+
+/** Opens the full-viewport popcorn overlay and waits a frame so it paints before save work continues. */
+export async function showTakeSaving({minMs=720}={}){
  const started=Date.now();
  const overlay=document.createElement('dialog');
  overlay.className='take-saving';
@@ -16,6 +21,7 @@ export function showTakeSaving({minMs=720}={}){
  overlay.addEventListener('cancel',blockClose);
  document.body.append(overlay);
  overlay.showModal();
+ await paint();
  return async()=>{
   const wait=minMs-(Date.now()-started);
   if(wait>0)await new Promise(resolve=>setTimeout(resolve,wait));

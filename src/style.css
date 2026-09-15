@@ -96,7 +96,7 @@ button[aria-pressed=true]:not([data-theme]):not([data-meter]),.quick-collection-
 .quick-collection-actions button,.dialog-secondary-actions button{width:100%;margin:0;padding:11px 12px;font-size:13px;min-height:46px}
 #quick-entry-form>button[type=submit]{width:100%;margin:0}
 #detail.quick-entry{padding:28px;max-width:580px}
-.quick-title{margin-bottom:28px}.quick-review{margin-bottom:20px;padding-top:24px}.quick-review h3{font-size:18px;margin-bottom:8px}.quick-review p{margin-bottom:16px}
+.quick-title{margin-bottom:28px}.quick-review{margin-bottom:20px;padding-top:24px}.quick-review h3{font-size:18px;margin-bottom:8px}.quick-review p{margin-bottom:16px}.quick-review .clear-review{margin-top:10px}
 .quick-entry [data-more-film]{width:100%;margin:0;padding:8px 0;justify-content:flex-start;line-height:1.5}
 .rating-slider[hidden]{display:none}
 .status-bar input:checked+span{background:var(--tint)}

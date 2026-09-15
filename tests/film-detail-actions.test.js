@@ -12,8 +12,11 @@ test('full detail offers Your Take so members can write a review after saving st
 test('Your Take dialog keeps a review field and More about the film reopens it',()=>{
  const source=readFileSync(new URL('../src/main.js',import.meta.url),'utf8');
  assert.match(source,/id="quick-review-text"/);
+ assert.match(source,/clear-review/);
  assert.match(source,/fullDetailReviewAction/);
  assert.match(source,/querySelector\('#full-write-review'\)\.onclick/);
  assert.match(source,/openTitleStatus\(id\)/);
  assert.match(source,/\[data-poster-take\].*openTitleStatus/s);
+ assert.match(source,/await showTakeSaving\(\)/);
+ assert.match(source,/await finishSaving\(\);\}if\(!saved\)return;dialog\.close/);
 });

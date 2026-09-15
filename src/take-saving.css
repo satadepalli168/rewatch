@@ -1,4 +1,5 @@
-dialog.take-saving{box-sizing:border-box;width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:28px 24px!important;border:0;border-radius:0!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;color:#efeff2;background:radial-gradient(ellipse at 50% 42%,#3a241f 0%,#17151a 58%,#0f0f12 100%);overflow:hidden}
+dialog.take-saving:not([open]){display:none}
+dialog.take-saving[open],dialog.take-saving:modal{box-sizing:border-box;width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:28px 24px!important;border:0;border-radius:0!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;color:#efeff2;background:radial-gradient(ellipse at 50% 42%,#3a241f 0%,#17151a 58%,#0f0f12 100%);overflow:hidden;z-index:2147483647}
 dialog.take-saving::backdrop{background:#050507e6;backdrop-filter:blur(8px)}
 dialog.take-saving h1{margin:10px 0 0;font-size:clamp(22px,4vw,30px);letter-spacing:-.6px}
 dialog.take-saving p{margin:0;max-width:28ch;color:#aaa3a6;font-size:15px;line-height:1.5}
