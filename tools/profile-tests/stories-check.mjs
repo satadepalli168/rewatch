@@ -1,0 +1,36 @@
+import {PGlite} from '@electric-sql/pglite';
+import {readFile} from 'node:fs/promises';import assert from 'node:assert/strict';
+const db=new PGlite();
+try{
+await db.exec(`create role anon;create role authenticated;create schema private;create schema auth;create schema storage;
+create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('test.uid',true),'')::uuid$$;
+create function private.is_member() returns boolean language sql stable as $$select auth.uid() is not null$$;
+create table member_profiles(user_id uuid primary key,username text,display_name text,share_reviews boolean default true,share_ratings boolean default true,public_profile boolean default true);
+create function private.profile_visible(p member_profiles) returns boolean language sql stable as $$select p.public_profile or p.user_id=auth.uid()$$;
+create function private.language_allowed(text[],text,text,text) returns boolean language sql as $$select true$$;
+create table titles(id text primary key,title text,poster text,deleted_at timestamptz,visibility text default 'public',audio_languages text[],original_language text,language text,edition_type text,year int,genres text[],kind text,providers jsonb);
+create table music_catalog(id text primary key,title_id text,title text,poster text,language text,deleted_at timestamptz);
+create table library(user_id uuid,title_id text,review text,review_updated_at timestamptz,rating numeric,journal_removed boolean);
+create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
+create table storage.objects(bucket_id text,name text);alter table storage.objects enable row level security;
+create function storage.foldername(text) returns text[] language sql as $$select string_to_array($1,'/')$$;
+insert into member_profiles(user_id,username,display_name) values('00000000-0000-0000-0000-000000000001','owner','Owner'),('00000000-0000-0000-0000-000000000002','other','Other');
+select set_config('test.uid','00000000-0000-0000-0000-000000000001',false);`);
+let base=await readFile('database/community-posts.sql','utf8');base=base.split('-- Carry existing review')[0];await db.exec(base);
+await db.exec(await readFile('database/vibe-posts.sql','utf8'));
+await db.exec(await readFile('supabase/migrations/20260915150000_stories_articles.sql','utf8'));
+const call=async(sql)=> (await db.query(sql)).rows[0];
+const story=(await call("select public.create_content(post_body=>'hello') id")).id;
+assert.equal((await call('select jsonb_array_length(public.community_stories()) n')).n,1);
+assert.equal((await call('select jsonb_array_length(public.community_feed()) n')).n,0);
+await db.exec("update private.community_posts set created_at=now()-interval '1 minute'");
+const article=(await call("select public.create_content(post_body=>'My views',content_format=>'article',headline=>'Cinema') id")).id;
+assert.equal((await call('select jsonb_array_length(public.community_feed()) n')).n,1);
+await db.exec(`update private.community_posts set expires_at=now()-interval '1 second' where id='${story}'`);
+assert.equal((await call('select jsonb_array_length(public.community_stories()) n')).n,0);
+await db.exec(`update private.community_posts set visibility='private' where id='${article}';select set_config('test.uid','00000000-0000-0000-0000-000000000002',false)`);
+assert.equal((await call('select jsonb_array_length(public.community_feed()) n')).n,0);
+await assert.rejects(db.query(`select public.manage_post('delete','${article}')`));
+await assert.rejects(db.query("select public.create_content(post_body=>'x',content_format=>'article',headline=>'test',media_paths=>array['00000000-0000-0000-0000-000000000001/file'])"));
+console.log('PASS: migration, story expiry, feed separation, private articles, ownership, foreign upload rejection');
+}catch(e){console.error(e.message,e.where||'',e.position||'');process.exitCode=1;}finally{await db.close();}

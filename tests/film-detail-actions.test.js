@@ -19,5 +19,5 @@ test('Your Take keeps clear-review and overlay save flow; Home keeps vibe entry 
  assert.match(source,/openTitleStatus\(id\)/);
  assert.match(source,/homeFeed\(/);
  assert.match(source,/data-create-vibe/);
- assert.match(source,/openVibeComposer/);
+ assert.match(source,/openCreateChooser/);
 });
