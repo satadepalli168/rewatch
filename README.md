@@ -11,6 +11,10 @@ A movie and show journal with mood-based discovery, related-title recommendation
 - Recommendation evidence: signals, baselines, offline metrics, model gates, experiments, retention, and incident response.
 - Live app: https://rewatch.world/
 
+## Working on Rewatch
+
+All tools and contributors follow [CONTRIBUTING.md](CONTRIBUTING.md). Production deploys from `main` through Vercel. See [deployment details](docs/DEPLOYMENT.md) and [Lovable setup](docs/LOVABLE.md).
+
 ## Local development
 
 Use Node 22 or newer. Run npm ci, copy .env.example to .env.local, and set the two public VITE_SUPABASE values for Rewatch. Then run npm run dev.

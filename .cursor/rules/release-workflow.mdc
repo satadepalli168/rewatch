@@ -1,0 +1,6 @@
+---
+description: Shared Rewatch contribution and production release workflow
+alwaysApply: true
+---
+Read and follow CONTRIBUTING.md and AGENTS.md at the repository root before working.
+Use docs/DEPLOYMENT.md for deployment details. Production must deploy from main in satadepalli168/rewatch through Vercel account saieshwartadepalli06. All feature branches are Preview only. Never substitute another account or production publishing path.

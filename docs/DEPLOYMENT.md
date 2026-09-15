@@ -26,15 +26,8 @@ The import variables `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `IMPORT_REGION`, and
 
 ## Release workflow
 
-1. Pull the release branch and confirm the working tree contains only intended changes.
-2. Run `npm ci`, `npm test`, and `npm run build` with the Rewatch environment configured.
-3. Review Supabase migrations in `supabase/migrations/`. Apply unapplied migrations in timestamp order and run any matching rollback-safe checks in `database/test-*.sql`.
-4. Push the reviewed commit to `satadepalli168/rewatch`.
-5. Confirm Vercel builds the commit with the GitHub owner identity. Private repositories on the Hobby plan can block commits whose author is not recognized as the project owner.
-6. Open the Preview deployment and verify sign-in, Home, Swipe, Search, Profile, post creation, comments, profile pins, mobile navigation, and both themes.
-7. Promote the verified deployment to Production.
-8. Open <https://rewatch.world> in a fresh session and verify the production deployment SHA and primary workflows.
+Follow [the canonical contribution and release policy](../CONTRIBUTING.md). Production builds must come from `main`; branch deployments are Preview only. Merge reviewed changes into `main`, then verify the Production SHA and live domain. Never promote a feature branch directly to Production.
 
 ## Rollback
 
-If a frontend release fails after promotion, open the last known-good Vercel deployment and promote it to Production. If a database migration is involved, use only its documented reversible cleanup; do not delete user data or reset the Supabase project. Record the failed commit, migration, and observed error before preparing the corrective release.
+Follow the recovery procedure in [CONTRIBUTING.md](../CONTRIBUTING.md#recovery). Prefer a revert on main. Emergency rollback must use a verified commit already in main history, followed by reconciliation of main. Do not delete user data or reset Supabase.
