@@ -1,7 +1,7 @@
 const norm=x=>String(x||'').trim().toLowerCase();
 const overlap=(a=[],b=[])=>a.map(norm).filter(Boolean).some(x=>b.map(norm).includes(x));
 export function swipeTaste(catalog,library={}){
- const artistMap=new Map(catalog.map(m=>[m.id,[...(m.music_creators||[]),...(library[m.id]?.director_cuts||[]).filter(c=>!c.removed&&!c.do_not_recommend&&['Song','Album'].includes(c.type)).map(c=>c.creator)]]));
+ const artistMap=new Map(catalog.map(m=>[m.id,[...(m.music_directors||[]),...(m.music_creators||[]),...(library[m.id]?.director_cuts||[]).filter(c=>!c.removed&&!c.do_not_recommend&&['Song','Album'].includes(c.type)).map(c=>c.creator)]]));
  const artists=id=>artistMap.get(id)||[];
  const signals=catalog.filter(m=>library[m.id]?.interested||library[m.id]?.feed_hidden||library[m.id]?.status==='never').slice(-150);
  return movie=>{let score=0;for(const source of signals){if(source.id===movie.id)continue;const e=library[source.id],weight=e.feed_hidden||e.status==='never'?-1.5:1.25;

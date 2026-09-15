@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {sortReleaseRows} from '../src/release-sort.js';
-const rows=[{id:'z',title:'Zebra',year:2027,weekly_featured:true},{id:'b',title:'Beta',year:2026},{id:'a',title:'Alpha',year:2025},{id:'u',title:'Unknown'}];
+const rows=[{id:'z',title:'Zebra',year:2027,weekly_featured:true,weekly_featured_until:new Date(Date.now()+86400000).toISOString()},{id:'b',title:'Beta',year:2026},{id:'a',title:'Alpha',year:2025},{id:'u',title:'Unknown'}];
 test('admin picks remain first while title and year sort the remaining rows',()=>{assert.deepEqual(sortReleaseRows(rows,{key:'title'}).map(r=>r.id),['z','a','b','u']);assert.deepEqual(sortReleaseRows(rows,{key:'year',direction:-1}).map(r=>r.id),['z','b','a','u']);});
 test('default date ordering is stable and does not mutate or duplicate records',()=>{const original=JSON.stringify(rows),first=sortReleaseRows(rows);assert.deepEqual(first,sortReleaseRows(rows));assert.equal(first[0].id,'z');assert.equal(new Set(first.map(r=>r.id)).size,rows.length);assert.equal(JSON.stringify(rows),original);});
 

@@ -1,28 +1,40 @@
-# Historical deployment notes
+# Rewatch deployment runbook
 
-For current architecture and operational instructions, see [the app guide](APP-GUIDE.md). Deployment IDs and test counts below are historical snapshots.
+Use this runbook for every production release of **Rewatch — Personal Cinemate**.
 
-# Deployment status
+## Production services
 
-Production: https://rewatch-opal.vercel.app
-Vercel project: `rewatch` (`prj_6hItFNC8xsaiVl7WDJIKuClcafyy`)
-Deployment: `dpl_GDbT3mKHYBKNLuD8eXeLrxn8UNMn` — READY
-Application source commit: `f64e52a`
+- GitHub repository: `satadepalli168/rewatch`
+- Vercel account: `saieshwartadepalli06`
+- Vercel project: `rewatch`
+- Production URL: <https://rewatch.world>
+- Supabase project reference: `ohgudqjjbloagcztxviz`
 
-The production build was uploaded through the connected Vercel tool. Automatic GitHub deployments are not linked. Public Supabase configuration is baked into this Vite build from ignored `.env.local`; no secret/service-role key is in the browser.
+Do not connect the Vercel project to an older Rewatch fork or deploy Rewatch migrations to the VyKnotEsh Supabase project.
 
-Supabase project: `ohgudqjjbloagcztxviz`, organization `hubjcbzcusxdkxxinusu` (Rewatch - Personal Cinemate), Free plan ($0/month), us-west-1. Schema, owner-only access, signup hook, Admin catalog policies, and 12 starter titles are applied. Google is the only enabled sign-in provider; public enrollment remains closed. The owner's Gmail has both Admin and Subscriber views.
+## Required Vercel environment variables
 
-The approved Google callback was saved on the existing Google client, preserving VyKnotEsh’s callback. Local owner login, Admin catalog reads and an unchanged catalog save passed against Supabase. The production Google login completed successfully and rendered the owner's authenticated dashboard with Admin and Subscriber controls.
+Set these for **Production**, **Preview**, and **Development** unless a variable is explicitly limited to server-side jobs:
 
-19 unit tests and the production build pass. Isolated browser fixtures verified catalog edit/save and Trash/Restore without changing real catalog data. The complete Telugu catalog import still needs a TMDB read token. Gemini enrichment is not enabled; see CATALOG-UPDATES.md.
+| Variable | Scope | Purpose |
+| --- | --- | --- |
+| `VITE_SUPABASE_URL` | Browser-safe | Rewatch Supabase project URL |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Browser-safe | Supabase publishable key used by the web client |
+| `TMDB_READ_TOKEN` | Server only | Release-date and catalog metadata requests |
 
-## Login and home screens
+The import variables `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `IMPORT_REGION`, and `IMPORT_FROM_YEAR` belong only in trusted server or local import environments. Never prefix a secret with `VITE_`.
 
-Use `/#login` for the Google login screen and `/#home` for the personal home. Signed-in members can open Login without ending their session, then use **Open my home** to return. Signed-out or unapproved accounts cannot access the personal home through a direct link. Home navigation, the account button, and browser Back/Forward support these screens.
+## Release workflow
 
-## Latest screen and feed update
+1. Pull the release branch and confirm the working tree contains only intended changes.
+2. Run `npm ci`, `npm test`, and `npm run build` with the Rewatch environment configured.
+3. Review Supabase migrations in `supabase/migrations/`. Apply unapplied migrations in timestamp order and run any matching rollback-safe checks in `database/test-*.sql`.
+4. Push the reviewed commit to `satadepalli168/rewatch`.
+5. Confirm Vercel builds the commit with the GitHub owner identity. Private repositories on the Hobby plan can block commits whose author is not recognized as the project owner.
+6. Open the Preview deployment and verify sign-in, Home, Swipe, Search, Profile, post creation, comments, profile pins, mobile navigation, and both themes.
+7. Promote the verified deployment to Production.
+8. Open <https://rewatch.world> in a fresh session and verify the production deployment SHA and primary workflows.
 
-Production deployment `dpl_6xJC14qGQ2DCG4PxZ7WSwuYWsqm4` is READY at https://rewatch-opal.vercel.app/. Includes dedicated Login/Home links, persistent swipe preferences, Saved/Hidden lists, five-language swipe discovery from 2000, and full-catalog search with save controls. `swipe_preferences` migration is applied. Build and 25 tests pass. See `SWIPE-FEED.md` for cooldown behavior and catalog limits.
+## Rollback
 
-Streaming filter update: production deployment `dpl_Ah9Bav8o2J8dop77p4azxC9Z665P` is READY. Kannada, country selection, and seven service filters are published. Build and 30 tests pass. Bulk streaming/Kannada import is prepared but has NOT run because TMDB_READ_TOKEN is missing; see STREAMING-IMPORT.md.
+If a frontend release fails after promotion, open the last known-good Vercel deployment and promote it to Production. If a database migration is involved, use only its documented reversible cleanup; do not delete user data or reset the Supabase project. Record the failed commit, migration, and observed error before preparing the corrective release.

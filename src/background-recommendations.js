@@ -1,3 +1,4 @@
+import {languagePolicy} from './language-access.js';
 let worker,catalogRef,byId,sequence=0;
 const pending=new Map();
 export function backgroundRecommend(catalog,options){
@@ -6,5 +7,5 @@ export function backgroundRecommend(catalog,options){
  worker.onerror=()=>{for(const job of pending.values()){clearTimeout(job.timer);job.reject(new Error('Recommendations could not load. Please retry.'));}pending.clear();worker.terminate();worker=null;catalogRef=null;};}
  const changed=catalogRef!==catalog;if(changed){catalogRef=catalog;byId=new Map(catalog.map(m=>[m.id,m]));}
  const id=++sequence;
- return new Promise((resolve,reject)=>{const timer=setTimeout(()=>{worker?.terminate();worker=null;catalogRef=null;for(const job of pending.values()){clearTimeout(job.timer);job.reject(new Error('Recommendations took too long. Please retry your search.'));}pending.clear();},30000);pending.set(id,{resolve,reject,timer,byId});worker.postMessage({id,...options,...(changed?{catalog}:{}),now:Date.now()});});
+ return new Promise((resolve,reject)=>{const timer=setTimeout(()=>{worker?.terminate();worker=null;catalogRef=null;for(const job of pending.values()){clearTimeout(job.timer);job.reject(new Error('Recommendations took too long. Please retry your search.'));}pending.clear();},30000);pending.set(id,{resolve,reject,timer,byId});worker.postMessage({id,...options,languagePolicy:languagePolicy(),...(changed?{catalog}:{}),now:Date.now()});});
 }

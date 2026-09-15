@@ -5,7 +5,7 @@ export function matchesReviewToken(text,query){return reviewTokens(text).some(t=
 export function taggedReview(text,escape){
  let html='',offset=0;
  for(const token of reviewTokens(text)){html+=escape(String(text).slice(offset,token.index));html+=`<a class="review-token" href="/review-search?q=${encodeURIComponent(token.value)}">${escape(token.value)}</a>`;offset=token.index+token.value.length;}
- return html+escape(String(text||'').slice(offset));
+ return (html+escape(String(text||'').slice(offset))).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
 }
 export function peopleForReview(movie={},catalog=[]){
  const people=new Map();
