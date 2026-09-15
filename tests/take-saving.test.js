@@ -10,10 +10,12 @@ test('take saving markup includes popcorn stage and status copy',()=>{
  assert.equal((html.match(/popcorn-kernel/g)||[]).length,12);
 });
 
-test('showTakeSaving opens a top-layer dialog and cleans up after the minimum time',async()=>{
+test('showTakeSaving opens a top-layer dialog, paints, then cleans up after the minimum time',async()=>{
  const previous=globalThis.document;
+ const previousRaf=globalThis.requestAnimationFrame;
  const nodes=[];
  const body={append(node){nodes.push(node);}};
+ globalThis.requestAnimationFrame=fn=>setTimeout(fn,0);
  globalThis.document={
   body,
   createElement(tag){
@@ -34,14 +36,16 @@ test('showTakeSaving opens a top-layer dialog and cleans up after the minimum ti
   },
  };
  try{
-  const finish=showTakeSaving({minMs:40});
+  const finishPromise=showTakeSaving({minMs:40});
   assert.equal(nodes.length,1);
   assert.equal(nodes[0].className,'take-saving');
   assert.equal(nodes[0].open,true);
   assert.match(nodes[0].innerHTML,/popcorn-kernel/);
+  const finish=await finishPromise;
   await finish();
   assert.equal(nodes.length,0);
  }finally{
   globalThis.document=previous;
+  globalThis.requestAnimationFrame=previousRaf;
  }
 });
