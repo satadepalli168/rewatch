@@ -15,7 +15,7 @@ test('early review override does not rewrite release eligibility or expose priva
  assert.equal(canReviewTitle({...m,review_enabled:false},now),false);
 });
 test('weekly picks lead automatic fill, exclusions apply, and clearing restores defaults',()=>{
- const a={id:'a',tmdb_id:1,kind:'movie',title:'A'},b={id:'b',tmdb_id:2,kind:'tv',title:'B',weekly_featured:true};const auto=[{tmdb_id:1,title:'A'}];
+ const a={id:'a',tmdb_id:1,kind:'movie',title:'A'},b={id:'b',tmdb_id:2,kind:'tv',title:'B',weekly_featured:true,weekly_featured_until:new Date(Date.now()+86400000).toISOString()};const auto=[{tmdb_id:1,title:'A'}];
  assert.deepEqual(weeklySelection([a,b],auto).map(r=>r.title),['B','A']);assert.deepEqual(weeklySelection([a,{...b,weekly_featured:null}],auto).map(r=>r.title),['A']);
  assert.deepEqual(weeklySelection([{...a,weekly_featured:false}],auto),[]);assert.deepEqual(weeklySelection([{...b,visibility:'private'}],auto),[]);
 });

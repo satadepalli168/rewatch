@@ -10,7 +10,10 @@ function features(movie) {
   ['language', movie.language ? [movie.language] : [], 1.25],
   ['cast', movie.cast || [], 1.5],
   ['director', [movie.director], 2],
-  ['music', movie.music_creators || [], 1.25],
+  ['music', [...(movie.music_directors||[]),...(movie.music_creators||[])], 1.5],
+  ['producer',movie.producers||[],.6],
+  ['studio',movie.studios||[],.35],
+  ['editor',movie.editors||[],.6],
  ]) for (const value of values) {
   const name = normalize(value);
   if (name && !['unknown', 'n/a', 'nan', 'null'].includes(name)) result.set(`${field}:${name}`, weight);

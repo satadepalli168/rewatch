@@ -19,7 +19,7 @@ test('story excerpt preserves paragraphs and visibly truncates overflow',()=>{
 
 test('story caption includes title, quarter rating, paragraphs and canonical links',()=>{
  const text=storyCaption({id:'movie-1',title:'Example'},{rating:3.75},'First paragraph.\n\nSecond paragraph.');
- assert.ok(text.startsWith('Here is my rewatch review of this film\n\nExample\n\nRating: 3.75/5'));
+ assert.ok(text.startsWith('Here is my review of this film\n\nExample\n\nRating: 3.75/5'));
  assert.ok(text.includes('First paragraph.\n\nSecond paragraph.'));
  assert.ok(text.includes('Rewatch · https://rewatch.world'));
  assert.ok(text.includes('https://rewatch.world/film/movie-1?'));

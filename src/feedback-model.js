@@ -2,7 +2,7 @@
 // Search/open history is a ranking hint, never treated as a positive training label.
 const normalize=x=>String(x||'').normalize('NFKC').trim().toLowerCase();
 function features(movie,library){
- const groups=[['genre',movie.genres||[]],['cast',(movie.cast||[]).slice(0,8)],['director',[movie.director]],['language',[movie.language]],['music',[...(movie.music_creators||[]),...(library[movie.id]?.director_cuts||[]).filter(m=>!m.removed&&!m.do_not_recommend&&['Song','Album'].includes(m.type)).map(m=>m.creator)]]];
+ const groups=[['producer',movie.producers||[]],['studio',movie.studios||[]],['editor',movie.editors||[]],['genre',movie.genres||[]],['cast',(movie.cast||[]).slice(0,8)],['director',[movie.director]],['language',[movie.language]],['music',[...(movie.music_directors||[]),...(movie.music_creators||[]),...(library[movie.id]?.director_cuts||[]).filter(m=>!m.removed&&!m.do_not_recommend&&['Song','Album'].includes(m.type)).map(m=>m.creator)]]];
  const values=[];for(const [kind,raw] of groups){const names=[...new Set(raw.map(normalize).filter(Boolean))];for(const name of names)values.push([kind+':'+name,1/Math.sqrt(names.length)]);}return values;
 }
 const sigmoid=x=>1/(1+Math.exp(-Math.max(-20,Math.min(20,x))));
