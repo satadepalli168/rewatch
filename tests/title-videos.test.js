@@ -7,3 +7,10 @@ import {recommendationPreview} from '../src/title-videos.js';
 test('recommendation preview uses playable trailer clips, not interviews or hidden links',()=>{const esc=x=>x;assert.equal(recommendationPreview({videos:[{title:'Interview',type:'Interview',key:'dQw4w9WgXcQ'}]},esc),'');assert.equal(recommendationPreview({videos:[{title:'Trailer',type:'Trailer',mode:'link',key:'dQw4w9WgXcQ'}]},esc),'');const markup=recommendationPreview({title:'Movie',videos:[{title:'Teaser',type:'Teaser',key:'dQw4w9WgXcQ',start:15}]},esc);assert(markup.includes('data-preview-seconds="30"'));assert(markup.includes('data-video-start="15"'));assert(markup.includes('Watch full video on YouTube'));assert(!markup.includes('<iframe'));});
 
 test('saved timeline wins over duplicate main trailer and timestamp URLs work',()=>{const movie={trailer_url:'https://youtu.be/dQw4w9WgXcQ',videos:[{title:'Trailer',type:'Trailer',key:'dQw4w9WgXcQ',start:42}]};assert.equal(titleVideoList(movie)[0].start,42);assert.equal(normalizeVideo({title:'Clip',url:'https://youtu.be/dQw4w9WgXcQ?t=1m30s'}).start,90);});
+
+test('music video URLs and bounded timelines are accepted without spoofed hosts',()=>{
+ const v=normalizeVideo({title:'Song',type:'Song',url:'https://music.youtube.com/watch?v=dQw4w9WgXcQ',start:10,end:25});
+ assert.equal(v.key,'dQw4w9WgXcQ');assert.equal(v.end,25);
+ for(const end of [10,9,NaN,86401])assert.throws(()=>normalizeVideo({...v,end}));
+ assert.equal(youtubeId('https://music.youtube.com.evil.com/watch?v=dQw4w9WgXcQ'),null);
+});

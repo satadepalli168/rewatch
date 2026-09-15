@@ -1,6 +1,6 @@
 import {refreshLanguagePolicy,matchesLanguageAccess} from '../../../src/language-access.js';
 // Keyset pagination avoids expensive exact counts and growing OFFSET scans.
-const columns='audio_language_source,music_directors,producers,studios,editors,show_discovery_links,id,tmdb_id,imdb_id,imdb_rating,imdb_votes,videos,trailer_url,push_to_announcement,weekly_featured,weekly_featured_until,review_enabled,premiere_date,visibility,title,release_date,year,kind,language,original_language,edition_type,edition_source,audio_languages,spoken_languages,runtime,genres,moods,director,cast,poster,backdrop,overview,source_url,providers,deleted_at';
+const columns='mood_work_key,audio_language_source,music_directors,producers,studios,editors,show_discovery_links,id,tmdb_id,imdb_id,imdb_rating,imdb_votes,videos,trailer_url,push_to_announcement,weekly_featured,weekly_featured_until,review_enabled,premiere_date,visibility,title,release_date,year,kind,language,original_language,edition_type,edition_source,audio_languages,spoken_languages,runtime,genres,moods,director,cast,poster,backdrop,overview,source_url,providers,deleted_at';
 export async function loadTitleCatalog(db,{firstPageOnly=false}={}){
  await refreshLanguagePolicy(db);
  const rows=[];let cursor=null;

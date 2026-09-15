@@ -1,5 +1,5 @@
 import {normalizeMood} from './recommendation/moods.js';
-export const moodWorkKey=m=>m.tmdb_id?`${m.kind}:${m.tmdb_id}`:m.id;
+export const moodWorkKey=m=>m.mood_work_key||(m.tmdb_id?`${m.kind}:${m.tmdb_id}`:m.id);
 export function titleMoodFit(movie,mood){
  if(!mood)return .5;const name=normalizeMood(mood),evidence=movie.mood_evidence?.[name];
  if(evidence?.responses>=5)return Number(evidence.median_response);

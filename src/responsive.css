@@ -105,3 +105,7 @@ dialog form,dialog section { min-width:0; }
  .weekly-release-grid article{min-width:0;scroll-snap-align:none}
  .weekly-release-grid img,.weekly-release-grid .poster-fallback{width:100%}
 }
+
+.take-trailer-poster:has(.take-inline-trailer){width:min(100%,560px);max-width:100%;position:relative}.take-inline-trailer{position:relative;width:100%;background:var(--panel);padding:8px;box-sizing:border-box}.title-video-player:has(iframe){min-height:200px;width:100%}.title-video-player iframe{min-height:200px;width:100%;aspect-ratio:16/9;border:0}.inline-media-preview{min-width:0;display:grid;gap:8px}.inline-media-preview small{font-size:12px}.music-record>.inline-media-preview{flex-basis:100%;width:100%}.music-record:has(.inline-media-preview){flex-wrap:wrap}
+
+.post-poster .post-preview-button{position:relative;z-index:2;margin:8px 12px;font-size:12px}.post-media-slot{position:relative;z-index:2;white-space:normal}.post-media-slot:not(:empty){padding:12px}.show-post-media .post-take{display:none}.show-post-media .post-media-slot{overflow:auto}.show-post-media .post-color-backdrop{opacity:.15}

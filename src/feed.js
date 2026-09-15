@@ -2,7 +2,7 @@ import {matchesLanguageAccess,availableAudio} from './language-access.js';
 export const swipeLanguages=['Telugu','Hindi','English','Tamil','Malayalam','Kannada','Japanese'];
 export const DAY=24*60*60*1000;
 const swipeCatalogs=new WeakMap();
-export function swipeCatalog(catalog){if(!swipeCatalogs.has(catalog))swipeCatalogs.set(catalog,catalog.filter(m=>m.kind==='movie'&&m.year>=2000&&matchesLanguageAccess(m,swipeLanguages)));return swipeCatalogs.get(catalog);}
+export function swipeCatalog(catalog){if(!swipeCatalogs.has(catalog))swipeCatalogs.set(catalog,catalog.filter(m=>m.kind==='movie'&&(m.year>=2000||(m.studios||[]).some(s=>/\b(disney|marvel|lucasfilm)\b/i.test(s)))&&matchesLanguageAccess(m,swipeLanguages)));return swipeCatalogs.get(catalog);}
 export function feedEligible(entry={},now=Date.now()){
  return entry.status!=='never'&&!entry.feed_hidden&&(!entry.recommend_after||Date.parse(entry.recommend_after)<=now);
 }
