@@ -45,6 +45,7 @@ import {mountReviewSearch} from './review-search.js';
 import {mountCollectionRecommendations} from './collection-recommendations.js';
 import {mountPublicCinema,publicRoute} from './public-cinema.js';
 import {openStoryShare,promptStoryShare} from './story-share.js';
+import {showTakeSaving} from './take-saving.js';
 import {inJournal,removeJournalPatch,journalSavePatch} from './journal.js';
 import {mountStoryboard} from './storyboard.js';
 import {streamingServices,servicesForRegion} from './streaming.js';
@@ -54,6 +55,7 @@ import {rewatchLevels,momentTypes,normalizeMoment,safeMomentUrl} from './taste.j
 import './style.css';
 import './responsive.css';
 import './density.css';
+import './take-saving.css';
 import {mountSupport} from './support.js';
 import {createIcons,icons} from './icons.js';
 import {catalog as starter,imageUrl} from './catalog.js';
@@ -228,7 +230,7 @@ function detail(id,initialPatch={}){const m=catalog.find(m=>m.id===id);if(!m)ret
  const remember=()=>reviewDrafts.set(draftKey,{dirty:true,patch:patch()});form.addEventListener('input',remember);form.addEventListener('change',remember);rewatchButton.addEventListener('click',remember);form.querySelector('[data-clear-status]').addEventListener('click',remember);form.querySelector('.clear-rating').addEventListener('click',remember);
  const area=form.elements.review;bindReviewTags(area,{movie:m,catalog,reviews:Object.values(library).map(v=>v.review||'')});
  dialog.querySelector('[data-more-film]')?.addEventListener('click',()=>{dialog.addEventListener('close',()=>fullDetail(id),{once:true});dialog.close();});
- form.onsubmit=async e=>{e.preventDefault();if(form.dataset.saving)return;form.dataset.saving='true';e.submitter.disabled=true;const finishSaving=showTakeSaving(dialog);try{await form.ratingSave;const advance=['swipe','discover'].includes(view)&&active?.id===id;const changes=patch();await save(id,{...changes,...(changes.status?journalSavePatch():removeJournalPatch()),...(changes.status==='never'?swipePatch('hide'):v.status==='never'?swipePatch('restore'):{}),...(advance?{recommend_after:new Date(Date.now()+86400000).toISOString()}: {})});reviewDrafts.delete(draftKey);if(advance){excluded.push(id);}dialog.close();if(advance)requestAnimationFrame(()=>window.scrollTo(0,0));toast('Your Take saved.');if(String(changes.review||'').trim())promptStoryShare({onShare:()=>shareStory(id)});}catch(err){toast(err.message);e.submitter.disabled=false;}finally{delete form.dataset.saving;finishSaving();}};
+ form.onsubmit=async e=>{e.preventDefault();if(form.dataset.saving)return;form.dataset.saving='true';const submit=e.submitter||form.querySelector('button[type=submit]');if(submit)submit.disabled=true;const finishSaving=showTakeSaving();try{await form.ratingSave;const advance=['swipe','discover'].includes(view)&&active?.id===id;const changes=patch();await save(id,{...changes,...(changes.status?journalSavePatch():removeJournalPatch()),...(changes.status==='never'?swipePatch('hide'):v.status==='never'?swipePatch('restore'):{}),...(advance?{recommend_after:new Date(Date.now()+86400000).toISOString()}: {})});reviewDrafts.delete(draftKey);if(advance){excluded.push(id);}dialog.close();if(advance)requestAnimationFrame(()=>window.scrollTo(0,0));toast('Your Take saved.');if(String(changes.review||'').trim())promptStoryShare({onShare:()=>shareStory(id)});}catch(err){toast(err.message);if(submit)submit.disabled=false;}finally{delete form.dataset.saving;await finishSaving();}};
 }
 
 function fullDetail(id){
@@ -405,11 +407,5 @@ if(user&&access.allowed)void ensureProfileSetup({db,user,toast});
 async function reloadCatalog({refreshMusic=true}={}){const account=user?.id;const [titles]=await Promise.all([loadTitleCatalog(db),refreshMusic?refreshMusicCatalog(db,{userId:account}):Promise.resolve()]);if(user?.id!==account)return;void writeDeviceCache(account,'catalog-trailers-v1',titles);catalog=attachSoundtrackCredits(titles,musicCatalog);for(const entry of Object.values(library))if(entry.director_cuts)entry.director_cuts=entry.director_cuts.map(hydrateMusicMoment);}
 let refreshingCatalog=false,lastCatalogRefresh=Date.now();
 window.addEventListener('focus',async()=>{if(!user||!access.allowed||location.pathname.startsWith('/profile/'))return;if(!db||refreshingCatalog||Date.now()-lastCatalogRefresh<300000||document.querySelector('dialog[open]')||view==='review'||view==='admin')return;refreshingCatalog=true;try{await reloadCatalog();lastCatalogRefresh=Date.now();if(!document.querySelector('dialog[open]')&&view!=='admin')render();}catch{toast('Could not refresh the master catalog. Use Refresh to try again.');}finally{refreshingCatalog=false;}});
-
-function showTakeSaving(dialog){
- const overlay=document.createElement('div');overlay.className='auth-loading take-saving';overlay.setAttribute('role','status');overlay.setAttribute('aria-live','polite');overlay.innerHTML='<span class="rewatch-loader" aria-hidden="true"><img src="/favicon.svg" width="80" height="80" alt=""></span><h1>Saving your take…</h1><p>Keeping your rating and review together.</p>';
- const blockClose=e=>e.preventDefault();dialog.addEventListener('cancel',blockClose);dialog.setAttribute('aria-busy','true');dialog.append(overlay);
- return ()=>{overlay.remove();dialog.removeEventListener('cancel',blockClose);dialog.removeAttribute('aria-busy');};
-}
 
 document.addEventListener('click',async e=>{const b=e.target.closest?.('[data-poster-take]');if(!b)return;e.preventDefault();e.stopPropagation();if(db&&(!user||!access.allowed)){navigate('login');return;}try{const id=b.dataset.posterTake;let m=catalog.find(m=>m.id===id);if(!m&&db){m=await loadTitleById(db,id);if(m)catalog.push(m);}openRecommendation(id);}catch{toast('Could not open this title. Please try again.');}},true);

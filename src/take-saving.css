@@ -1,0 +1,11 @@
+dialog.take-saving{box-sizing:border-box;width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:28px 24px!important;border:0;border-radius:0!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;color:#efeff2;background:radial-gradient(ellipse at 50% 42%,#3a241f 0%,#17151a 58%,#0f0f12 100%);overflow:hidden}
+dialog.take-saving::backdrop{background:#050507e6;backdrop-filter:blur(8px)}
+dialog.take-saving h1{margin:10px 0 0;font-size:clamp(22px,4vw,30px);letter-spacing:-.6px}
+dialog.take-saving p{margin:0;max-width:28ch;color:#aaa3a6;font-size:15px;line-height:1.5}
+.popcorn-stage{position:relative;width:min(220px,70vw);height:180px;display:grid;place-items:end center;margin-bottom:8px}
+.popcorn-bowl{position:relative;width:132px;height:78px;border:3px solid #ff9267;border-top:0;border-radius:0 0 48px 48px;background:linear-gradient(180deg,#2a1b17 0%,#181418 100%);box-shadow:inset 0 12px 18px #0006,0 18px 36px #0007}
+.popcorn-bowl:before{content:"";position:absolute;left:-10px;right:-10px;top:-14px;height:28px;border:3px solid #ff9267;border-radius:18px;background:linear-gradient(180deg,#412820,#241814)}
+.popcorn-kernel{position:absolute;left:calc(18px + (var(--i) * 8px));bottom:42px;width:14px;height:12px;border-radius:60% 40% 55% 45%;background:radial-gradient(circle at 30% 30%,#fff6e8,#ffd7a1 45%,#e7a05a 100%);box-shadow:0 0 0 1px #c9834633;opacity:0;transform:translate3d(0,18px,0) scale(.55);animation:popcorn-pop 1.35s ease-out infinite;animation-delay:calc(var(--i) * .09s)}
+.popcorn-kernel:nth-child(odd){width:12px;height:14px;border-radius:45% 55% 40% 60%;background:radial-gradient(circle at 35% 25%,#fffaf0,#ffe0b0 50%,#f0b066 100%)}
+@keyframes popcorn-pop{0%{opacity:0;transform:translate3d(0,16px,0) scale(.5) rotate(0deg)}18%{opacity:1}55%{opacity:1;transform:translate3d(calc((var(--i) - 5.5) * 4px),-92px,0) scale(1) rotate(calc((var(--i) - 6) * 18deg))}100%{opacity:0;transform:translate3d(calc((var(--i) - 5.5) * 7px),-130px,0) scale(.85) rotate(calc((var(--i) - 6) * 28deg))}}
+@media(prefers-reduced-motion:reduce){.popcorn-kernel{animation:none;opacity:.95;transform:translate3d(0,-28px,0) scale(1)}}
