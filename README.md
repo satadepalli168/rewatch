@@ -38,3 +38,5 @@ Never put server-only credentials in `VITE_*` variables. Rewatch uses its own Su
 
 Rewatch includes multi-title vibes, Reviews, profile post layouts, pinned profile highlights, comments, and an in-app visual guide. Production operations are recorded in the deployment runbook. Release source: `f3fdb38`.
 
+
+Release: timed media previews, expanded app guide, mood relationships and pre-2000 cleanup (source 99c05a8).
