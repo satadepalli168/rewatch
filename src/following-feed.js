@@ -1,7 +1,8 @@
+import {currentPostLayout} from './post-layout.js';
 import {mountStories,mountArticleMedia} from './stories.js';
 import {loadTitleById} from '../backend/features/catalog/repository.js';
 import {titleVideoList,mediaPreview} from './title-videos.js';
-import {mountPostComposer,bindPostControls,postLabels} from './post-controls.js';
+import {bindPostControls,postLabels} from './post-controls.js';
 import {popcorn} from './poster-frame.js';
 import {matchesDiscoveryFilters} from './discovery-filters.js';
 import {matchesLanguageAccess} from './language-access.js';
@@ -15,12 +16,11 @@ export function reviewSlides(text,size=700){
  return slides;
 }
 export function mountFollowingFeed(root,{db,esc,filters={},languages=[],onTake=()=>{},targetUsername=null,composer=true,pinnedOnly=false}){
- let layout='list';try{layout=localStorage.getItem('rewatch-post-layout')==='grid'?'grid':'list';}catch{}
- let page=0;const seed=String(Math.random());const loaded=[];root.innerHTML=`${!targetUsername?'<section data-stories></section>':''}<h2>${pinnedOnly?'Profile highlights':targetUsername?'Posts':'Your Reviews &amp; your circle'}</h2>${composer?'<div data-composer></div>':''}<div class="post-layout-switch" role="group" aria-label="Post layout"><button data-layout="list">☰ Top to bottom</button><button data-layout="grid">▦ Side by side</button></div><div data-posts></div><button data-more>Load posts</button>`;
+ const layout=currentPostLayout();
+ let page=0;const seed=String(Math.random());const loaded=[];root.innerHTML=`${!targetUsername?'<section data-stories></section>':''}<h2>${pinnedOnly?'Profile highlights':targetUsername?'Posts':'Your Reviews &amp; your circle'}</h2><div data-posts></div><button data-more>Load posts</button>`;
  if(!targetUsername)mountStories(root.querySelector('[data-stories]'),{db,esc});
  const posts=root.querySelector('[data-posts]'),more=root.querySelector('[data-more]');
- const applyLayout=()=>{posts.classList.toggle('posts-grid',layout==='grid');root.querySelectorAll('[data-layout]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.layout===layout)));};
- root.querySelectorAll('[data-layout]').forEach(b=>b.onclick=()=>{layout=b.dataset.layout;try{localStorage.setItem('rewatch-post-layout',layout);}catch{}applyLayout();});applyLayout();
+ posts.classList.toggle('posts-grid',layout==='grid');
  async function load(){more.disabled=true;more.textContent='Loading posts…';try{if(!db){posts.innerHTML='<p>Sign in to follow movie lovers and see their Reviews here.</p>';more.remove();return;}const {data,error}=await db.rpc('community_feed',{target_username:targetUsername,page_number:page});if(error)throw error;if(!root.isConnected)return;
  loaded.push(...(data||[]));posts.innerHTML='';
  for(const p of (targetUsername?[...new Map(loaded.map(p=>[p.post_id,p])).values()].sort((a,b)=>(Date.parse(b.pinned_at)||0)-(Date.parse(a.pinned_at)||0)||(Date.parse(b.updated_at)||0)-(Date.parse(a.updated_at)||0)):mixReviewDates(loaded,seed)).filter(p=>(!pinnedOnly||p.pinned_at)&&(!p.id||(matchesDiscoveryFilters(p,filters)&&matchesLanguageAccess(p,languages)&&availableOn(p,filters.service,filters.region))))){
@@ -46,6 +46,5 @@ export function mountFollowingFeed(root,{db,esc,filters={},languages=[],onTake=(
  page++;more.hidden=pinnedOnly||(data?.length||0)<20;more.textContent='More posts';
  }catch{more.textContent='Retry loading posts';}finally{more.disabled=false;}}
  function reload(){if(!targetUsername)mountStories(root.querySelector('[data-stories]'),{db,esc});page=0;loaded.length=0;void load();}
- if(composer)mountPostComposer(root.querySelector('[data-composer]'),{db,esc,onCreated:reload});
  more.onclick=load;void load();
 }
