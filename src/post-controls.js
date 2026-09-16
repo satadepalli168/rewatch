@@ -22,7 +22,7 @@ export function openCreateChooser(options){
  dialog.setAttribute('aria-label','Create');
  dialog.innerHTML='<header><h2>Create</h2><button data-close aria-label="Close">×</button></header><div class="create-options"><button data-format="story"><strong>Story</strong><span>Create a vibe with words and @title mentions. Visible on Home for 24 hours.</span></button><button data-format="article"><strong>Article</strong><span>Share your views with your own media and @title mentions. Stays on your profile.</span></button></div>';
  document.body.append(dialog);dialog.showModal();dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.querySelector('[data-close]').onclick=()=>dialog.close();
- dialog.querySelectorAll('[data-format]').forEach(b=>b.onclick=()=>{const format=b.dataset.format;dialog.close();openVibeComposer({...options,format});});
+ dialog.querySelectorAll('[data-format]').forEach(b=>b.onclick=()=>{const format=b.dataset.format;dialog.close();dialog.remove();openVibeComposer({...options,format});});
 }
 export function openVibeComposer({db,esc,onCreated=()=>{},format='story'}){
  if(document.querySelector('.post-composer'))return;
