@@ -23,7 +23,7 @@ export function mountFollowingFeed(root,{db,esc,filters={},languages=[],onTake=(
  posts.classList.toggle('posts-grid',layout==='grid');
  async function load(){more.disabled=true;more.textContent='Loading posts…';try{if(!db){posts.innerHTML='<p>Sign in to follow movie lovers and see their Reviews here.</p>';more.remove();return;}const {data,error}=await db.rpc('community_feed',{target_username:targetUsername,page_number:page});if(error)throw error;if(!root.isConnected)return;
  loaded.push(...(data||[]));posts.innerHTML='';
- for(const p of (targetUsername?[...new Map(loaded.map(p=>[p.post_id,p])).values()].sort((a,b)=>(Date.parse(b.pinned_at)||0)-(Date.parse(a.pinned_at)||0)||(Date.parse(b.updated_at)||0)-(Date.parse(a.updated_at)||0)):mixReviewDates(loaded,seed)).filter(p=>(!pinnedOnly||p.pinned_at)&&(!p.id||(matchesDiscoveryFilters(p,filters)&&matchesLanguageAccess(p,languages)&&availableOn(p,filters.service,filters.region))))){
+ for(const p of (targetUsername?[...new Map(loaded.map(p=>[p.post_id,p])).values()].sort((a,b)=>(Date.parse(b.pinned_at)||0)-(Date.parse(a.pinned_at)||0)||(Date.parse(b.updated_at)||0)-(Date.parse(a.updated_at)||0)):mixReviewDates(loaded,seed)).filter(p=>(!pinnedOnly||p.pinned_at)&&(p.post_kind!=='review'||String(p.review||'').trim())&&(!p.id||(matchesDiscoveryFilters(p,filters)&&matchesLanguageAccess(p,languages)&&availableOn(p,filters.service,filters.region))))){
  const article=document.createElement('article');article.className='following-post';
  const titles=p.mentioned_titles?.length?p.mentioned_titles:[{id:p.id,title:p.title,poster:p.poster}];
  const textSlides=p.post_kind==='review'?reviewSlides(p.review):[];const total=titles.length+textSlides.length;
