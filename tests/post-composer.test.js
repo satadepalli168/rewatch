@@ -13,9 +13,12 @@ test('Create Story and Article options share the same left-aligned card layout',
  const css=readFileSync(new URL('../src/style.css',import.meta.url),'utf8');
  assert.match(source,/data-format="story"/);
  assert.match(source,/data-format="article"/);
- assert.match(css,/\.create-options button\{[^}]*justify-items:start/);
- assert.match(css,/\.create-options button\{[^}]*justify-content:stretch/);
+ assert.match(css,/\.create-options .create-option\{[^}]*justify-items:start/);
+ assert.match(css,/\.create-options .create-option\{[^}]*text-align:left/);
  assert.match(css,/\.create-chooser>header\{[^}]*display:flex/);
+ const markup=readFileSync(new URL('../src/post-controls.js',import.meta.url),'utf8');
+ assert.match(markup,/class="create-option"[^>]*data-format="story"/);
+ assert.match(markup,/class="create-option"[^>]*data-format="article"/);
 });
 
 test('song mentions search title and creator and retain their linked title',()=>{
