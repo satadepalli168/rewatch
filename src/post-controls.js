@@ -20,7 +20,7 @@ export function openCreateChooser(options){
  if(document.querySelector('.create-chooser,.post-composer'))return;
  const dialog=document.createElement('dialog');dialog.className='post-composer create-chooser';
  dialog.setAttribute('aria-label','Create');
- dialog.innerHTML='<header><h2>Create</h2><button data-close aria-label="Close">×</button></header><div class="create-options"><button data-format="story"><strong>Story</strong><span>Share words and @title mentions. Visible on Home for 24 hours.</span></button><button data-format="article"><strong>Article</strong><span>Write a website-style article with your own media and @title mentions. Stays on your profile.</span></button></div>';
+ dialog.innerHTML='<header><h2>Create</h2><button data-close aria-label="Close">×</button></header><div class="create-options"><button class="create-option" data-format="story"><strong>Story</strong><span>Share words and @title mentions. Visible on Home for 24 hours.</span></button><button class="create-option" data-format="article"><strong>Article</strong><span>Write a website-style article with your own media and @title mentions. Stays on your profile.</span></button></div>';
  document.body.append(dialog);dialog.showModal();dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.querySelector('[data-close]').onclick=()=>dialog.close();
  dialog.querySelectorAll('[data-format]').forEach(b=>b.onclick=()=>{const format=b.dataset.format;dialog.close();dialog.remove();openVibeComposer({...options,format});});
 }

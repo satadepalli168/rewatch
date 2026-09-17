@@ -6,7 +6,8 @@ body{font-size:var(--font-body);line-height:1.5}
 .workspace h2{font-size:20px;line-height:1.35}
 .workspace h3{font-size:16px;line-height:1.4}
 :is(.workspace,.sidebar,dialog,.public-cinema,.social-profile) button{font-size:var(--font-control);line-height:1.35}
-:is(.workspace,dialog,.public-cinema) button:not(.journal-poster):not(.poster-open):not(.poster-action):not(.friendly-controls button):not(.avatar):not(.refresh-catalog):not(.theme-mobile):not(.close){padding:var(--space-control)}
+:is(.workspace,dialog,.public-cinema) button:not(.journal-poster):not(.poster-open):not(.poster-action):not(.friendly-controls button):not(.avatar):not(.refresh-catalog):not(.theme-mobile):not(.close):not(.create-option){padding:var(--space-control)}
+dialog.create-chooser .create-option{padding:20px}
 :is(.workspace,dialog) input:not([type=range]):not([type=checkbox]):not([type=radio]),:is(.workspace,dialog) select,:is(.workspace,dialog) textarea{font-size:var(--font-body);padding:10px 12px;line-height:1.5}
 .sidebar .nav-item{padding:10px 12px;min-height:40px;font-size:13px}
 :is(.mood-panel,.collection-entry,.collection-entry.explore-entry,.collection-feature,.enrollment-panel,.review-writing,.public-review){padding:var(--space-panel);gap:16px;border-radius:12px}
