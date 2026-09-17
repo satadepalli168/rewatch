@@ -1,10 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {matchingSongs,postTitleIds,vibePrompts} from '../src/post-controls.js';
 
 test('vibe prompts cover listening, watching and watched',()=>{
  assert.deepEqual(Object.keys(vibePrompts),['listening','watching','watched']);
  for(const prompt of Object.values(vibePrompts))assert.match(prompt,/@$/);
+});
+
+test('Create Story and Article options share the same left-aligned card layout',()=>{
+ const source=readFileSync(new URL('../src/post-controls.js',import.meta.url),'utf8');
+ const css=readFileSync(new URL('../src/style.css',import.meta.url),'utf8');
+ assert.match(source,/data-format="story"/);
+ assert.match(source,/data-format="article"/);
+ assert.match(css,/\.create-options button\{[^}]*justify-items:start/);
+ assert.match(css,/\.create-options button\{[^}]*justify-content:stretch/);
+ assert.match(css,/\.create-chooser>header\{[^}]*display:flex/);
 });
 
 test('song mentions search title and creator and retain their linked title',()=>{
