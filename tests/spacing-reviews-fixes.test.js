@@ -19,7 +19,9 @@ test('Create chooser and settings spacing use shared layout rules',()=>{
  assert.match(shell,/grid-template-columns:215px minmax\(0,1fr\)/);
  assert.match(shell,/settings-content\{min-width:0;max-width:1100px/);
  assert.match(shell,/\[data-screen=swipe\] \.swipe-stage\{[^}]*margin:0 auto/);
- assert.match(style,/\.create-options\{display:grid;gap:16px;margin-top:28px\}/);
+ assert.match(style,/\.create-options\{[^}]*gap:16px[^}]*margin-top:28px|\.create-options\{[^}]*margin-top:28px[^}]*gap:16px/);
+ assert.match(style,/\.create-options button\{[^}]*justify-items:start/);
+ assert.match(style,/\.create-chooser>header\{[^}]*display:flex/);
 });
 
 test('Clearing a review removes the live community post in SQL',()=>{
