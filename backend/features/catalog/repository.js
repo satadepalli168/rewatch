@@ -37,5 +37,14 @@ export async function searchCatalogPage(db,term,page=0){
 export async function loadReleaseTitles(db,start,end){
  const queries=[db.from('titles').select(columns).is('deleted_at',null).eq('visibility','public').gte('release_date',start).lte('release_date',end).order('release_date').limit(300),db.from('titles').select(columns).is('deleted_at',null).eq('visibility','public').eq('weekly_featured',true).gt('weekly_featured_until',new Date().toISOString()).limit(40)];
  const results=await Promise.all(queries);for(const r of results)if(r.error)throw r.error;
+ // Undated and far-future admin announcements are not in the date window.
+ const announcements=[];let cursor=null;
+ for(;;){
+  let query=db.from('titles').select(columns).is('deleted_at',null).eq('visibility','public').eq('push_to_announcement',true).order('id').limit(1000);
+  if(cursor!==null)query=query.gt('id',cursor);
+  const {data,error}=await query;if(error)throw error;
+  announcements.push(...data);if(data.length<1000)break;cursor=data.at(-1).id;
+ }
+ results.push({data:announcements});
  return [...new Map(results.flatMap(r=>r.data||[]).map(m=>[m.id,m])).values()].filter(m=>matchesLanguageAccess(m));
 }

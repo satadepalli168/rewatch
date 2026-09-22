@@ -5,6 +5,10 @@ import {weeklySelection} from '../src/weekly-selection.js';
 import {normalizeTitle} from '../src/catalog-validation.js';
 import {adminPage} from '../src/admin-pages.js';
 const now=new Date('2026-09-10T12:00:00');
+test('manual upcoming picks override calendar placement but never privacy',()=>{
+ const rows=[{id:'past',title:'Past',release_date:'2020-01-01'}, {id:'week',title:'Week',release_date:'2026-09-11'}, {id:'undated',title:'Undated'}, {id:'private',title:'Private',visibility:'private'}, {id:'deleted',title:'Deleted',deleted_at:'2026-09-01'}].map(m=>({...m,push_to_announcement:true}));
+ assert.deepEqual(new Set(upcomingTitles(rows,[],now).map(m=>m.id)),new Set(['past','week','undated']));
+});
 test('undated announcements are previews even if their provisional year is old',()=>{
  const m={id:'ann',title:'Announcement',year:2020,push_to_announcement:true};
  assert.equal(isReleased(m,now),false);assert.equal(canReviewTitle(m,now),false);assert.deepEqual(upcomingTitles([m],[],now).map(m=>m.id),['ann']);
