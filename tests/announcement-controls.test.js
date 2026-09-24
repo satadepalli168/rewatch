@@ -26,6 +26,8 @@ test('weekly picks lead automatic fill, exclusions apply, and clearing restores 
 test('admin editor persists tri-state weekly choice and review settings',()=>{
  const input={title:'Premiere',language:'Telugu',kind:'movie',source_url:'https://example.com',push_to_announcement:'true',weekly_featured:'false',review_enabled:'true',premiere_date:'2026-09-09'};
  const row=normalizeTitle(input,'p');assert.equal(row.push_to_announcement,true);assert.equal(row.weekly_featured,false);assert.equal(row.review_enabled,true);assert.equal(row.release_date,null);assert.equal(row.premiere_date,'2026-09-09');assert.equal(normalizeTitle({...input,weekly_featured:''},'p').weekly_featured,null);assert.equal(adminPage('#admin/review-titles'),'review-titles');
+ const manual=normalizeTitle({title:'Manual',language:'Telugu',kind:'movie',source_url:'https://example.com',visibility:'manual_public',release_date:'2026-12-01'},'m');
+ assert.equal(manual.visibility,'public');assert.equal(manual.review_enabled,true);assert.equal(canReviewTitle(manual,now),true);
 });
 test('master dates automatically move this week titles out of upcoming and into weekly',()=>{
  const rows=[{id:'this',kind:'movie',tmdb_id:22,title:'This week',release_date:'2026-09-11'},{id:'later',title:'Later',release_date:'2026-10-01'},{id:'past',title:'Past',release_date:'2026-09-01'}];
