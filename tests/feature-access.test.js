@@ -1,6 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {canUseFeature,assertWritingPatch,requireFeature} from '../src/feature-access.js';
+import {canUseFeature,assertWritingPatch,requireFeature,reviewMemoryPatch} from '../src/feature-access.js';
+test('review saves omit disabled or unchanged memories and preserve existing writing',()=>{
+ for(const previous of [{},{storyboard:{memory:'Private memory',notes:'Keep my notes'}}]){
+  for(const memory of [null,'','Changed memory']){
+   const patch={review:'My review',...reviewMemoryPatch(previous,memory,false)};
+   assert.deepEqual(patch,{review:'My review'});
+   assert.doesNotThrow(()=>assertWritingPatch({},previous,patch));
+  }
+ }
+ assert.deepEqual(reviewMemoryPatch({},'',true),{});
+ const previous={storyboard:{memory:'Private memory',notes:'Keep my notes'}};
+ assert.deepEqual(reviewMemoryPatch(previous,'Private memory',true),{});
+ assert.deepEqual(reviewMemoryPatch(previous,null,true),{});
+ assert.deepEqual(reviewMemoryPatch(previous,'',true),{storyboard:{memory:'',notes:'Keep my notes'}});
+ assert.deepEqual(reviewMemoryPatch({},'New memory',true),{storyboard:{memory:'New memory'}});
+});
 for(const role of ['none','subscriber','tester','admin'])test(`${role}: both features fail closed`,()=>{for(const feature of ['storyboard','cuts'])assert.equal(canUseFeature({allowed:role!=='none',role},feature),false);});
 test('preview reduces visibility without changing actual access',()=>{
  const access={allowed:true,role:'admin',features:{storyboard:true,cuts:false},feature_rules:{storyboard:{roles:['subscriber']},cuts:{roles:['admin']}}};const before=structuredClone(access);

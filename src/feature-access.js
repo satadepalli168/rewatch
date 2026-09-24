@@ -10,6 +10,11 @@ export function canUseFeature(access,key,previewRole=null){
  return true;
 }
 export function protectedMoments(moments=[]){return moments.filter(m=>!['Song','Album'].includes(m.type));}
+// Review forms must not create or rewrite protected writing as a side effect.
+export function reviewMemoryPatch(previous,memory,allowed){
+ if(!allowed||memory==null||memory===(previous.storyboard?.memory||''))return {};
+ return {storyboard:{...(previous.storyboard||{}),memory}};
+}
 export function assertWritingPatch(access,previous,patch){
  if(Object.hasOwn(patch,'storyboard')&&JSON.stringify(previous.storyboard??null)!==JSON.stringify(patch.storyboard??null)&&!canUseFeature(access,'storyboard'))throw Error('Storyboard access is disabled.');
  if(Object.hasOwn(patch,'director_cuts')&&JSON.stringify(protectedMoments(previous.director_cuts))!==JSON.stringify(protectedMoments(patch.director_cuts))&&!canUseFeature(access,'cuts'))throw Error('Director’s Cut access is disabled.');
