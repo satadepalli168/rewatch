@@ -11,3 +11,5 @@ node_modules
 /catalog-import/
 
 supabase/.temp/
+
+catalog-sync-report.json

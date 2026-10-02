@@ -553,8 +553,21 @@ render();
 if(user&&access.allowed)void ensureProfileSetup({db,user,toast}).then(()=>setTimeout(()=>showNewFeatureGuide(user.id),400));
 
 async function reloadCatalog({refreshMusic=true}={}){releaseTitleLoads.clear();const account=user?.id;try{await refreshLanguagePolicy(db);}catch(error){catalog=[];document.querySelectorAll('dialog[open]').forEach(d=>d.close());render();throw error;}if(catalog.some(m=>!matchesLanguageAccess(m))){catalog=catalog.filter(m=>matchesLanguageAccess(m));document.querySelectorAll('dialog[open]').forEach(d=>d.close());render();}const [titles]=await Promise.all([loadTitleCatalog(db,{firstPageOnly:true}),refreshMusic?refreshMusicCatalog(db,{userId:account}):Promise.resolve()]).catch(error=>{catalog=[];document.querySelectorAll('dialog[open]').forEach(d=>d.close());render();throw error;});if(user?.id!==account)return;void writeDeviceCache(account,'catalog-trailers-v1',titles);const saved=await loadSavedTitles(db,Object.keys(library));catalog=attachSoundtrackCredits([...new Map([...titles,...saved].map(m=>[m.id,m])).values()],musicCatalog);for(const entry of Object.values(library))if(entry.director_cuts)entry.director_cuts=entry.director_cuts.map(hydrateMusicMoment);}
-let refreshingCatalog=false,lastCatalogRefresh=Date.now();
-window.addEventListener('focus',async()=>{if(!user||!access.allowed||location.pathname.startsWith('/profile/'))return;if(!db||refreshingCatalog||Date.now()-lastCatalogRefresh<300000||document.querySelector('dialog[open]')||view==='review'||view==='admin')return;refreshingCatalog=true;try{await reloadCatalog();lastCatalogRefresh=Date.now();if(!document.querySelector('dialog[open]')&&view!=='admin')render();}catch{toast('Could not refresh the master catalog. Use Refresh to try again.');}finally{refreshingCatalog=false;}});
+const {createCatalogRefresh}=await import('./catalog-refresh.js');
+let catalogInteraction=0,catalogDirtyRoute=null,lastCatalogInteraction=Date.now();
+for(const event of ['pointerdown','keydown','scroll','input','change'])document.addEventListener(event,e=>{
+ catalogInteraction++;lastCatalogInteraction=Date.now();
+ if(['input','change'].includes(event)&&e.target?.matches('input,textarea,select,[contenteditable]'))catalogDirtyRoute=location.href;
+},{capture:true,passive:true});
+const refreshVisibleCatalog=createCatalogRefresh({
+ context:()=>`${user?.id}:${location.href}:${catalogInteraction}`,
+ eligible:()=>!!(db&&user&&access.allowed&&!document.hidden&&['discover','browse','upcoming'].includes(view)&&!query&&catalogDirtyRoute!==location.href&&Date.now()-lastCatalogInteraction>30000&&!document.querySelector('dialog[open],[role="dialog"],video:not([paused])')&&!document.activeElement?.matches('input,textarea,select,[contenteditable]')),
+ load:async()=>{const [titles,saved]=await Promise.all([loadTitleCatalog(db,{firstPageOnly:true}),loadSavedTitles(db,Object.keys(library))]);return [...new Map([...titles,...saved].map(m=>[m.id,m])).values()];},
+ render:titles=>{const position=window.scrollY;releaseTitleLoads.clear();catalog=attachSoundtrackCredits(titles,musicCatalog);void writeDeviceCache(user.id,'catalog-trailers-v1',titles);render();window.scrollTo({top:position,behavior:'instant'});},
+});
+window.addEventListener('focus',refreshVisibleCatalog);
+document.addEventListener('visibilitychange',refreshVisibleCatalog);
+setInterval(refreshVisibleCatalog,30000);
 
 document.addEventListener('click',async e=>{const b=e.target.closest?.('[data-poster-take]');if(!b)return;e.preventDefault();e.stopPropagation();if(db&&(!user||!access.allowed)){navigate('login');return;}try{await openRecommendation(b.dataset.posterTake);}catch{toast('Could not open this title. Please try again.');}},true);
 

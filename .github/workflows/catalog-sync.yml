@@ -1,0 +1,36 @@
+name: Automatic catalog sync
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rewatch-catalog-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Discover releases and refresh availability
+        run: node scripts/sync-catalog.mjs
+        env:
+          TMDB_READ_TOKEN: ${{ secrets.TMDB_READ_TOKEN }}
+          SUPABASE_URL: https://ohgudqjjbloagcztxviz.supabase.co
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      - name: Preserve run report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: catalog-sync-report
+          path: catalog-sync-report.json
+          retention-days: 30
+          if-no-files-found: ignore

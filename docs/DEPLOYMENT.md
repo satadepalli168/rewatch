@@ -31,3 +31,7 @@ Follow [the canonical contribution and release policy](../CONTRIBUTING.md). Prod
 ## Rollback
 
 Follow the recovery procedure in [CONTRIBUTING.md](../CONTRIBUTING.md#recovery). Prefer a revert on main. Emergency rollback must use a verified commit already in main history, followed by reconciliation of main. Do not delete user data or reset Supabase.
+
+## Automatic catalog operations
+
+See [Automatic catalog updates](AUTOMATIC-CATALOG.md) for the hourly GitHub-hosted job, required repository secrets, preservation rules, monitoring and manual reruns. Apply its migration before enabling the schedule. This does not change the main-only Vercel production release path.
