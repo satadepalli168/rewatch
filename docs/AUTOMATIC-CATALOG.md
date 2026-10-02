@@ -22,8 +22,8 @@ Visible Home, Search and Upcoming screens become eligible for refresh every five
 
 ## Setup and verification
 
-1. Apply `supabase/migrations/20261002172634_automatic_catalog_sync.sql` to Rewatch only.
-2. Set repository Actions secrets `TMDB_READ_TOKEN` and `SUPABASE_SECRET_KEY` securely. Use the existing Rewatch server secret; never a browser variable. The project URL is fixed in the workflow and checked by the script.
+1. Apply both automatic_catalog_sync and catalog_sync_gateway migrations to Rewatch only.
+2. Set repository Actions secrets `TMDB_READ_TOKEN` and `SUPABASE_PUBLISHABLE_KEY` and `CATALOG_SYNC_TOKEN` securely. The dedicated 256-bit scheduler token is stored only in GitHub Actions; only its SHA-256 hash is stored in the private database schema. A narrowly scoped RPC validates it and allows catalog operations only, without exposing a service-role key. The project URL is fixed in the workflow and checked by the script.
 3. Review historical availability overrides before enabling the first run.
 4. Merge the reviewed PR into main; verify Vercel Production SHA and rewatch.world.
 5. Run the workflow manually on main and verify success, catalog counts, expired-provider removal and catalog_sync_runs. Then confirm the workflow is active and a scheduled run occurs.
@@ -38,4 +38,4 @@ Disable the workflow in GitHub Actions to pause safely. Retry using Run workflow
 
 ## Activation status
 
-Implementation requires Supabase migration and server credentials before activation. Do not describe the hourly updater as live until a production run succeeds. Vercel's browser-safe Supabase key cannot perform this job or apply migrations.
+Both catalog-sync migrations must be applied before activation. Do not describe the hourly updater as live until a production run succeeds. Vercel's browser-safe Supabase key cannot perform this job or apply migrations.
