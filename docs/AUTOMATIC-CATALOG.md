@@ -4,11 +4,11 @@ Release this using CONTRIBUTING.md and docs/DEPLOYMENT.md. Production remains ma
 
 ## Server schedule
 
-The GitHub Actions workflow `Automatic catalog sync` runs at minute 17 each hour on GitHub-hosted runners. No personal computer or browser is required. GitHub schedules are best effort: delayed or dropped runs are possible. Private-repository Actions minutes/quotas apply. There is no Vercel cron or paid-plan upgrade in this change.
+The GitHub Actions workflow `Automatic catalog sync` runs daily at 2:00 AM America/Denver (with daylight-saving adjustment; the skipped spring-forward hour runs at the next valid time) on GitHub-hosted runners. No personal computer or browser is required. GitHub schedules are best effort: delayed or dropped runs are possible. Private-repository Actions minutes/quotas apply. There is no Vercel cron or paid-plan upgrade in this change.
 
 Discovery covers movie release events in India and the US, plus Indian/US-origin TV first-air and episode-air dates, from 14 days ago through 90 days ahead. TMDB coverage is not exhaustive; TV origin is not country-specific streaming availability. Movies shorter than 40 minutes, adult titles, unknown languages, and pre-2000 titles are not imported. Existing upcoming titles are refreshed too, so postponements can be noticed.
 
-Each run refreshes up to 2,000 additional titles, oldest attempt first, with a 24-hour cooldown. At 34,000 titles, an uninterrupted healthy schedule can rotate the catalog in about 17 hourly runs. This is a capacity estimate, not a per-title freshness guarantee. Four concurrent requests, five retry attempts with backoff, 20-second request timeouts, and a 35-minute work deadline bound the load. Runs cannot overlap. Empty valid provider responses remove outdated listings; malformed or failed responses leave previous listings intact.
+Each run refreshes up to 2,000 additional titles, oldest attempt first, with a 24-hour cooldown. At 34,000 titles, an uninterrupted healthy schedule can rotate the catalog in about 17 daily runs. This is a capacity estimate, not a per-title freshness guarantee. Four concurrent requests, five retry attempts with backoff, 20-second request timeouts, and a 35-minute work deadline bound the load. Runs cannot overlap. Empty valid provider responses remove outdated listings; malformed or failed responses leave previous listings intact.
 
 ## Data preservation
 
@@ -38,4 +38,4 @@ Disable the workflow in GitHub Actions to pause safely. Retry using Run workflow
 
 ## Activation status
 
-Both catalog-sync migrations must be applied before activation. Do not describe the hourly updater as live until a production run succeeds. Vercel's browser-safe Supabase key cannot perform this job or apply migrations.
+Both catalog-sync migrations must be applied before activation. Do not describe the daily updater as live until a production run succeeds. Vercel's browser-safe Supabase key cannot perform this job or apply migrations.
