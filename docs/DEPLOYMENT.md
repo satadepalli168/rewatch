@@ -34,4 +34,4 @@ Follow the recovery procedure in [CONTRIBUTING.md](../CONTRIBUTING.md#recovery).
 
 ## Automatic catalog operations
 
-See [Automatic catalog updates](AUTOMATIC-CATALOG.md) for the hourly GitHub-hosted job, required repository secrets, preservation rules, monitoring and manual reruns. Apply its migration before enabling the schedule. This does not change the main-only Vercel production release path.
+See [Automatic catalog updates](AUTOMATIC-CATALOG.md) for the daily 2:00 AM America/Denver GitHub-hosted job, required repository secrets, preservation rules, monitoring and manual reruns. Apply its migration before enabling the schedule. This does not change the main-only Vercel production release path.
